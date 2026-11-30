@@ -24,8 +24,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# AI Assistant Configs
 GEMINI.md
 AGENTS.md
+CLAUDE.md
 dev-dist
 
 # Playwright Test Artifacts
