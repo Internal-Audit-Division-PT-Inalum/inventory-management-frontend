@@ -5,7 +5,7 @@
   "description": "Inventory Management System Mobile PWA - Divisi Internal Audit PT INALUM",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "biome lint ./src ./e2e ./vite.config.ts ./vitest.config.ts ./playwright.config.ts",
     "format": "biome format --write ./src ./e2e ./vite.config.ts ./vitest.config.ts ./playwright.config.ts",
