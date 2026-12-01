@@ -226,24 +226,29 @@ export function RecentActivityFeed({
 										</div>
 
 										<div className="min-w-0 flex-1">
-											<div className="flex items-center gap-1.5 truncate">
-												<span className="text-xs font-bold text-slate-900 truncate">
+											<div className="flex items-center gap-1.5 flex-wrap">
+												<span
+													className="text-xs font-bold text-slate-900 truncate max-w-full"
+													title={act.itemName}
+												>
 													{act.itemName}
 												</span>
-												<span className="font-mono text-[10px] text-slate-400">
+												<span className="font-mono text-[11px] text-slate-600">
 													({act.itemSku})
 												</span>
 											</div>
 
-											<div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
-												<span className="font-medium text-slate-700">
+											<div className="flex items-center gap-2 mt-0.5 text-xs text-slate-600">
+												<span className="font-medium text-slate-800">
 													{act.operationLabel}:{" "}
 													<strong>
 														{act.quantity} {act.itemUnit}
 													</strong>
 												</span>
-												<span className="text-slate-300">•</span>
-												<span className="text-[10px] text-slate-400">
+												<span className="text-slate-400" aria-hidden="true">
+													•
+												</span>
+												<span className="text-[11px] text-slate-600">
 													{act.relativeTime}
 												</span>
 											</div>
@@ -261,20 +266,26 @@ export function RecentActivityFeed({
 							{onViewAllClick ? (
 								<Button
 									variant="ghost"
-									size="sm"
+									size="touch"
 									onClick={onViewAllClick}
-									className="w-full justify-center text-xs font-semibold text-[#004785] hover:bg-blue-50/80 hover:text-[#00386b]"
+									className="w-full justify-center text-xs font-semibold text-primary hover:bg-primary-50 hover:text-primary-dark"
 								>
-									Lihat Antrean Outbox Lengkap
-									<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+									Lihat Antrean Transaksi Lengkap
+									<ArrowRight
+										className="h-3.5 w-3.5 ml-1.5"
+										aria-hidden="true"
+									/>
 								</Button>
 							) : (
 								<Link
 									to="/outbox"
-									className="flex w-full items-center justify-center py-2 text-xs font-semibold text-[#004785] transition-colors hover:text-[#00386b]"
+									className="flex min-h-[44px] w-full items-center justify-center rounded-xl py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-50 hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
 								>
-									Lihat Antrean Outbox Lengkap
-									<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+									Lihat Antrean Transaksi Lengkap
+									<ArrowRight
+										className="h-3.5 w-3.5 ml-1.5"
+										aria-hidden="true"
+									/>
 								</Link>
 							)}
 						</div>

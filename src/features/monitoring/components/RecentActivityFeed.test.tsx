@@ -90,7 +90,7 @@ describe("RecentActivityFeed Component (Task P6.2)", () => {
 			</MemoryRouter>,
 		);
 
-		const button = screen.getByText("Lihat Antrean Outbox Lengkap");
+		const button = screen.getByText("Lihat Antrean Transaksi Lengkap");
 		fireEvent.click(button);
 		expect(handleViewAll).toHaveBeenCalledTimes(1);
 	});
