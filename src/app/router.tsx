@@ -5,24 +5,16 @@ import { RouteErrorFallback } from "@/components/shared/AppErrorBoundary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MustChangePinRoute } from "@/features/auth/components/MustChangePinRoute";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { HomePage } from "@/pages/HomePage";
+import { LoansPage } from "@/pages/LoansPage";
+import { OutboxPage } from "@/pages/OutboxPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 
 const LoginPage = lazy(() =>
 	import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
 const ChangePinPage = lazy(() =>
 	import("@/pages/ChangePinPage").then((m) => ({ default: m.ChangePinPage })),
-);
-const HomePage = lazy(() =>
-	import("@/pages/HomePage").then((m) => ({ default: m.HomePage })),
-);
-const LoansPage = lazy(() =>
-	import("@/pages/LoansPage").then((m) => ({ default: m.LoansPage })),
-);
-const OutboxPage = lazy(() =>
-	import("@/pages/OutboxPage").then((m) => ({ default: m.OutboxPage })),
-);
-const ProfilePage = lazy(() =>
-	import("@/pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
 );
 
 function RouteLoadingFallback() {
@@ -79,19 +71,19 @@ export const router = createBrowserRouter([
 				children: [
 					{
 						path: "/",
-						element: withSuspense(<HomePage />),
+						element: <HomePage />,
 					},
 					{
 						path: "/loans",
-						element: withSuspense(<LoansPage />),
+						element: <LoansPage />,
 					},
 					{
 						path: "/outbox",
-						element: withSuspense(<OutboxPage />),
+						element: <OutboxPage />,
 					},
 					{
 						path: "/profile",
-						element: withSuspense(<ProfilePage />),
+						element: <ProfilePage />,
 					},
 				],
 			},
