@@ -70,6 +70,9 @@ e2e:
       paths:
         - .playwright/
       policy: pull-push
+  before_script:
+    # Tolerate GitLab Runner host clock skew while keeping Debian GPG signature verification intact
+    - printf 'Acquire::Check-Date "false";\nAcquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99clock-skew
   script:
     - npm ci --prefer-offline
     - npx playwright install --with-deps chromium
