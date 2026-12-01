@@ -105,7 +105,7 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 				</label>
 				<div className="relative">
 					<div
-						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500"
 						aria-hidden="true"
 					>
 						<User className="h-4 w-4" />
@@ -113,15 +113,18 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 					<Input
 						id="login-namecode"
 						type="text"
-						inputMode="numeric"
-						pattern="[0-9]*"
+						inputMode="text"
+						enterKeyHint="next"
 						autoComplete="username"
 						autoCapitalize="characters"
 						autoCorrect="off"
 						spellCheck={false}
 						maxLength={10}
-						placeholder="Contoh: 102934"
+						placeholder="Contoh: PPI atau 102934"
 						error={Boolean(errors.namecode)}
+						aria-describedby={
+							errors.namecode ? "namecode-error" : "namecode-helper"
+						}
 						className="pl-10 font-mono tracking-wider uppercase placeholder:normal-case placeholder:font-sans placeholder:tracking-normal"
 						{...register("namecode", {
 							onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,8 +142,8 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 						{errors.namecode.message}
 					</p>
 				) : (
-					<p className="text-[11px] text-slate-500">
-						Masukkan nomor identitas angka pegawai PT INALUM.
+					<p id="namecode-helper" className="text-xs text-slate-600">
+						Masukkan Namecode (huruf/angka) pegawai PT INALUM.
 					</p>
 				)}
 			</div>
@@ -153,11 +156,11 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 					>
 						6-Digit PIN
 					</label>
-					<span className="text-[11px] text-slate-400">Numerik</span>
+					<span className="text-xs text-slate-600">6 digit angka</span>
 				</div>
 				<div className="relative">
 					<div
-						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500"
 						aria-hidden="true"
 					>
 						<Lock className="h-4 w-4" />
@@ -167,23 +170,26 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 						type={showPin ? "text" : "password"}
 						inputMode="numeric"
 						pattern="[0-9]*"
+						enterKeyHint="done"
 						maxLength={6}
 						autoComplete="current-password"
 						placeholder="••••••"
 						error={Boolean(errors.pin)}
-						className="pl-10 pr-11 font-mono tracking-widest text-base"
+						aria-describedby={errors.pin ? "pin-error" : "pin-helper"}
+						className="pl-10 pr-12 font-mono tracking-widest text-base"
 						{...register("pin")}
 					/>
 					<button
 						type="button"
 						onClick={() => setShowPin(!showPin)}
-						className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+						aria-pressed={showPin}
+						className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						aria-label={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
 					>
 						{showPin ? (
-							<EyeOff className="h-4 w-4" />
+							<EyeOff className="h-4 w-4" aria-hidden="true" />
 						) : (
-							<Eye className="h-4 w-4" />
+							<Eye className="h-4 w-4" aria-hidden="true" />
 						)}
 					</button>
 				</div>
@@ -196,7 +202,7 @@ export function LoginForm({ onSuccess, initialNamecode = "" }: LoginFormProps) {
 						{errors.pin.message}
 					</p>
 				) : (
-					<p className="text-[11px] text-slate-500">
+					<p id="pin-helper" className="text-xs text-slate-600">
 						Masukkan 6 digit angka PIN keamanan Anda.
 					</p>
 				)}

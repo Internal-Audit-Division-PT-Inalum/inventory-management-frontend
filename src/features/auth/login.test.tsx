@@ -87,8 +87,8 @@ describe("Auth Login Feature Suite", () => {
 				name: /namecode pegawai/i,
 			});
 			expect(namecodeInput).toBeDefined();
-			expect(namecodeInput.getAttribute("inputmode")).toBe("numeric");
-			expect(namecodeInput.getAttribute("pattern")).toBe("[0-9]*");
+			expect(namecodeInput.getAttribute("inputmode")).toBe("text");
+			expect(namecodeInput.getAttribute("pattern")).toBeNull();
 			expect(screen.getByLabelText(/6-digit pin/i)).toBeDefined();
 			expect(
 				screen.getByRole("button", { name: /masuk ke sistem/i }),
@@ -269,9 +269,28 @@ describe("Auth Login Feature Suite", () => {
 			);
 
 			expect(screen.getByText("Divisi Internal Audit")).toBeDefined();
-			expect(screen.getByText("Inventory Management")).toBeDefined();
+			expect(screen.getByText("Sistem Inventaris")).toBeDefined();
 			expect(screen.getByText("Masuk Pegawai")).toBeDefined();
 			expect(screen.getByAltText("Logo PT INALUM")).toBeDefined();
+		});
+
+		it("displays session expired banner when redirected with sessionExpired state", () => {
+			const queryClient = new QueryClient();
+
+			render(
+				<QueryClientProvider client={queryClient}>
+					<MemoryRouter
+						initialEntries={[
+							{ pathname: "/login", state: { sessionExpired: true } },
+						]}
+					>
+						<LoginPage />
+					</MemoryRouter>
+				</QueryClientProvider>,
+			);
+
+			expect(screen.getByTestId("session-expired-banner")).toBeDefined();
+			expect(screen.getByText(/Sesi Berakhir:/i)).toBeDefined();
 		});
 	});
 });
