@@ -1,6 +1,8 @@
 import { lazy, type ReactNode, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
+import { RouteErrorFallback } from "@/components/shared/AppErrorBoundary";
+import { Skeleton } from "@/components/ui/skeleton";
 import { MustChangePinRoute } from "@/features/auth/components/MustChangePinRoute";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 
@@ -27,9 +29,11 @@ function RouteLoadingFallback() {
 	return (
 		<output
 			aria-label="Memuat halaman"
-			className="flex min-h-[50vh] items-center justify-center p-6"
+			className="flex flex-col gap-3 p-4 max-w-lg md:max-w-2xl lg:max-w-4xl mx-auto w-full"
 		>
-			<div className="h-7 w-7 animate-spin rounded-full border-2 border-[#004785]/20 border-t-[#004785]" />
+			<Skeleton className="h-10 w-full rounded-xl" />
+			<Skeleton className="h-24 w-full rounded-2xl" />
+			<Skeleton className="h-24 w-full rounded-2xl" />
 		</output>
 	);
 }
@@ -53,9 +57,11 @@ export const router = createBrowserRouter([
 	{
 		path: "/login",
 		element: withSuspense(<LoginPage />),
+		errorElement: <RouteErrorFallback />,
 	},
 	{
 		element: <MustChangePinRoute />,
+		errorElement: <RouteErrorFallback />,
 		children: [
 			{
 				path: "/change-pin",
@@ -65,9 +71,11 @@ export const router = createBrowserRouter([
 	},
 	{
 		element: <ProtectedRoute />,
+		errorElement: <RouteErrorFallback />,
 		children: [
 			{
 				element: <AppShell />,
+				errorElement: <RouteErrorFallback />,
 				children: [
 					{
 						path: "/",
