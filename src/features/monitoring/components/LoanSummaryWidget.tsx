@@ -148,34 +148,42 @@ export function LoanSummaryWidget({
 				) : (
 					<div className="flex flex-col gap-2">
 						{displayLoans.map((loan) => (
-							<div
+							<Link
 								key={loan.id}
+								to="/loans"
+								onClick={onManageLoansClick}
 								className={cn(
-									"flex items-center justify-between gap-3 p-3 rounded-xl border transition-all",
+									"flex min-h-[48px] items-center justify-between gap-3 p-3 rounded-xl border transition-all hover:border-primary/40 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 									loan.isOverdue
-										? "border-amber-200 bg-amber-50/20"
-										: "border-slate-100 bg-slate-50/30",
+										? "border-amber-200 bg-amber-50/30"
+										: "border-slate-100 bg-slate-50/40",
 								)}
 							>
 								<div className="min-w-0 flex-1">
 									<div className="flex items-center gap-1.5 flex-wrap">
-										<span className="text-xs font-bold text-slate-900 truncate">
+										<span
+											className="text-xs font-bold text-slate-900 truncate"
+											title={loan.itemName}
+										>
 											{loan.itemName}
 										</span>
-										<span className="font-mono text-[10px] text-slate-500 font-semibold">
+										<span className="font-mono text-[11px] text-slate-600 font-semibold">
 											({loan.itemSku})
 										</span>
 										{loan.hasPendingReturn && (
-											<span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80">
-												<RotateCcw className="h-2.5 w-2.5" />
+											<span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium bg-primary-50 text-primary border border-blue-200/80">
+												<RotateCcw className="h-3 w-3" aria-hidden="true" />
 												Pengembalian Antre
 											</span>
 										)}
 									</div>
 
-									<div className="flex items-center gap-3 mt-1 text-[11px] text-slate-500">
+									<div className="flex items-center gap-3 mt-1 text-xs text-slate-600">
 										<span className="flex items-center gap-1">
-											<Clock className="h-3 w-3 text-slate-400" />
+											<Clock
+												className="h-3 w-3 text-slate-500"
+												aria-hidden="true"
+											/>
 											<span>Dipinjam {loan.agingDays} hari lalu</span>
 										</span>
 
@@ -188,44 +196,54 @@ export function LoanSummaryWidget({
 									</div>
 								</div>
 
-								<div className="shrink-0 flex flex-col items-end gap-1">
+								<div className="shrink-0 flex items-center gap-1.5">
 									{loan.isOverdue ? (
 										<Badge
 											variant="warning"
-											className="text-[10px] px-1.5 py-0"
+											className="text-[11px] px-2 py-0.5"
 										>
 											&gt; 7 Hari
 										</Badge>
 									) : (
 										<Badge
 											variant="outline"
-											className="text-[10px] px-1.5 py-0 text-slate-600 bg-white"
+											className="text-[11px] px-2 py-0.5 text-slate-700 bg-white"
 										>
 											Aktif
 										</Badge>
 									)}
+									<ArrowRight
+										className="h-3.5 w-3.5 text-slate-500"
+										aria-hidden="true"
+									/>
 								</div>
-							</div>
+							</Link>
 						))}
 
 						<div className="mt-1">
 							{onManageLoansClick ? (
 								<Button
 									variant="ghost"
-									size="sm"
+									size="touch"
 									onClick={onManageLoansClick}
-									className="w-full justify-center text-xs font-semibold text-[#004785] hover:bg-blue-50/80 hover:text-[#00386b]"
+									className="w-full justify-center text-xs font-semibold text-primary hover:bg-primary-50 hover:text-primary-dark"
 								>
 									Kelola Pinjaman Saya di Tab Pinjaman
-									<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+									<ArrowRight
+										className="h-3.5 w-3.5 ml-1.5"
+										aria-hidden="true"
+									/>
 								</Button>
 							) : (
 								<Link
 									to="/loans"
-									className="flex w-full items-center justify-center py-2 text-xs font-semibold text-[#004785] transition-colors hover:text-[#00386b]"
+									className="flex min-h-[44px] w-full items-center justify-center rounded-xl py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-50 hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
 								>
 									Kelola Pinjaman Saya di Tab Pinjaman
-									<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+									<ArrowRight
+										className="h-3.5 w-3.5 ml-1.5"
+										aria-hidden="true"
+									/>
 								</Link>
 							)}
 						</div>

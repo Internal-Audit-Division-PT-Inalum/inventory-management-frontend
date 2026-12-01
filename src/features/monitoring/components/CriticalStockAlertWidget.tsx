@@ -146,20 +146,20 @@ export function CriticalStockAlertWidget({
 							<CardTitle className="text-sm sm:text-base font-bold text-slate-900">
 								Peringatan Stok Kritis
 							</CardTitle>
-							<CardDescription className="text-[11px] text-slate-500">
+							<CardDescription className="text-xs text-slate-600">
 								{totalAttentionCount > 0
-									? `${totalAttentionCount} barang memerlukan restock atau atensi audit`
-									: "Kondisi persediaan barang gudang prima"}
+									? `${totalAttentionCount} barang memerlukan tambah stok atau perhatian audit`
+									: "Kondisi persediaan barang gudang aman"}
 							</CardDescription>
 						</div>
 					</div>
 
 					{totalAttentionCount > 0 ? (
-						<Badge variant="critical" className="text-[10px] px-2 py-0.5">
+						<Badge variant="critical" className="text-[11px] px-2 py-0.5">
 							{totalAttentionCount} Perlu Atensi
 						</Badge>
 					) : (
-						<Badge variant="ok" className="text-[10px] px-2 py-0.5">
+						<Badge variant="ok" className="text-[11px] px-2 py-0.5">
 							Semua Aman
 						</Badge>
 					)}
@@ -194,26 +194,35 @@ export function CriticalStockAlertWidget({
 								<>
 									<div className="min-w-0 flex-1">
 										<div className="flex items-center gap-1.5 flex-wrap">
-											<span className="text-xs font-bold text-slate-900 truncate">
+											<span
+												className="text-xs font-bold text-slate-900 truncate"
+												title={item.name}
+											>
 												{item.name}
 											</span>
-											<span className="font-mono text-[10px] text-slate-500 font-semibold">
+											<span className="font-mono text-[11px] text-slate-600 font-semibold">
 												({item.sku})
 											</span>
 											{health.isEstimated && (
 												<span
-													className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80"
+													className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium bg-primary-50 text-primary border border-blue-200/80"
 													title="Diperbarui oleh transaksi offline lokal"
 												>
-													<Clock className="h-2.5 w-2.5" />
+													<Clock className="h-3 w-3" aria-hidden="true" />
 													Perkiraan Lokal
 												</span>
 											)}
 										</div>
 
-										<div className="flex items-center gap-3 mt-1 text-[11px] text-slate-500">
-											<span className="flex items-center gap-1 truncate max-w-[160px]">
-												<MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+										<div className="flex items-center gap-3 mt-1 text-xs text-slate-600 flex-wrap">
+											<span
+												className="flex items-center gap-1 truncate max-w-[180px]"
+												title={locationName}
+											>
+												<MapPin
+													className="h-3 w-3 shrink-0 text-slate-500"
+													aria-hidden="true"
+												/>
 												<span className="truncate">{locationName}</span>
 											</span>
 
@@ -223,12 +232,12 @@ export function CriticalStockAlertWidget({
 													className={cn(
 														health.effectiveStock <= 0
 															? "text-red-700 font-bold"
-															: "text-slate-800 font-bold",
+															: "text-slate-900 font-bold",
 													)}
 												>
 													{health.effectiveStock} {item.unit}
 												</strong>{" "}
-												<span className="text-slate-400">
+												<span className="text-slate-600">
 													(Min: {health.minimumStock})
 												</span>
 											</span>
@@ -239,14 +248,14 @@ export function CriticalStockAlertWidget({
 										<div className="flex flex-col items-end gap-1">
 											{getStatusBadge(health.status)}
 											{health.deficit > 0 && (
-												<span className="text-[10px] font-medium text-red-600/90">
+												<span className="text-[11px] font-medium text-red-700">
 													- {health.deficit} {item.unit}
 												</span>
 											)}
 										</div>
 										{onItemClick && (
 											<ChevronRight
-												className="h-4 w-4 text-slate-300 shrink-0"
+												className="h-4 w-4 text-slate-500 shrink-0"
 												aria-hidden="true"
 											/>
 										)}
@@ -290,12 +299,12 @@ export function CriticalStockAlertWidget({
 						{onViewAllClick && (
 							<Button
 								variant="ghost"
-								size="sm"
+								size="touch"
 								onClick={onViewAllClick}
-								className="mt-1 w-full justify-center text-xs font-semibold text-[#004785] hover:bg-blue-50/80 hover:text-[#00386b]"
+								className="mt-1 w-full justify-center text-xs font-semibold text-primary hover:bg-primary-50 hover:text-primary-dark"
 							>
 								Lihat Semua Barang Menipis di Katalog
-								<ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+								<ArrowRight className="h-3.5 w-3.5 ml-1.5" aria-hidden="true" />
 							</Button>
 						)}
 					</div>
