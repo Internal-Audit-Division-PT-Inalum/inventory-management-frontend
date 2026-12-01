@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { ChangePinPage } from "@/pages/ChangePinPage";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import type { AuthSession } from "@/types/api";
 import { MustChangePinRoute } from "./components/MustChangePinRoute";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -38,6 +39,7 @@ function renderFullAuthApp(initialEntry = "/") {
 					<Route element={<ProtectedRoute />}>
 						<Route element={<AppShell />}>
 							<Route path="/" element={<HomePage />} />
+							<Route path="/profile" element={<ProfilePage />} />
 						</Route>
 					</Route>
 				</Routes>
@@ -163,7 +165,7 @@ describe("Full Employee Authentication Lifecycle Integration Suite", () => {
 		cleanup();
 		renderFullAuthApp("/");
 		await waitFor(() => {
-			expect(screen.getByText("Total Barang")).toBeDefined();
+			expect(screen.getByTestId("home-tab-catalog")).toBeDefined();
 		});
 		await act(async () => {
 			await new Promise((resolve) => setTimeout(resolve, 40));
@@ -171,10 +173,8 @@ describe("Full Employee Authentication Lifecycle Integration Suite", () => {
 
 		await waitFor(() => {
 			expect(screen.getByText("INVENTORY SYSTEM")).toBeDefined();
-			expect(screen.getByText(/Mahesa Gya/i)).toBeDefined();
 			expect(screen.getAllByText("MHS").length).toBeGreaterThanOrEqual(1);
 			expect(screen.getAllByText("Online").length).toBeGreaterThanOrEqual(1);
-			expect(screen.getByText("Total Barang")).toBeDefined();
 		});
 		await act(async () => {
 			await new Promise((resolve) => setTimeout(resolve, 40));
@@ -251,15 +251,15 @@ describe("Full Employee Authentication Lifecycle Integration Suite", () => {
 		});
 
 		cleanup();
-		renderFullAuthApp("/");
+		renderFullAuthApp("/profile");
 		await waitFor(() => {
-			expect(screen.getByText("Total Barang")).toBeDefined();
+			expect(screen.getByText(/Mahesa Gya/i)).toBeDefined();
 		});
 		await act(async () => {
 			await new Promise((resolve) => setTimeout(resolve, 40));
 		});
 
-		const logoutBtn = screen.getByRole("button", { name: /keluar/i });
+		const logoutBtn = screen.getByRole("button", { name: /keluar akun/i });
 		await user.click(logoutBtn);
 
 		// Verifikasi: Dialog peringatan antrean offline muncul karena ada 1 item pending

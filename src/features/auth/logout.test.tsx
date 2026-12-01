@@ -5,7 +5,7 @@ import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
 import { db } from "@/lib/db";
-import { HomePage } from "@/pages/HomePage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { postLogout } from "./api/postLogout";
 import { LogoutConfirmDialog } from "./components/LogoutConfirmDialog";
 import { useLogout } from "./hooks/useLogout";
@@ -237,8 +237,8 @@ describe("Logout with Outbox Warning Feature Suite", () => {
 		});
 	});
 
-	describe("HomePage Logout Button Interaction", () => {
-		it("triggers logout confirmation dialog on home page when outbox has pending items", async () => {
+	describe("ProfilePage Logout Button Interaction", () => {
+		it("triggers logout confirmation dialog on profile page when outbox has pending items", async () => {
 			const user = userEvent.setup();
 			vi.spyOn(api, "get").mockResolvedValue({
 				data: {
@@ -249,7 +249,7 @@ describe("Logout with Outbox Warning Feature Suite", () => {
 
 			await db.outbox.put({
 				clientUuid: "uuid-home-test",
-				employeeId: "emp-1",
+				employeeId: "emp-logout-001",
 				operation: "take",
 				itemId: "item-1",
 				quantity: 1,
@@ -268,21 +268,16 @@ describe("Logout with Outbox Warning Feature Suite", () => {
 
 			render(
 				<QueryClientProvider client={queryClient}>
-					<MemoryRouter initialEntries={["/"]}>
+					<MemoryRouter initialEntries={["/profile"]}>
 						<Routes>
-							<Route path="/" element={<HomePage />} />
+							<Route path="/profile" element={<ProfilePage />} />
 							<Route path="/login" element={<div>Login Page Target</div>} />
 						</Routes>
 					</MemoryRouter>
 				</QueryClientProvider>,
 			);
 
-			await waitFor(() => {
-				expect(screen.getByText("Tidak Ada Barang Ditemukan")).toBeDefined();
-				expect(screen.getByText(/Disinkronkan:/i)).toBeDefined();
-			});
-
-			const logoutButton = screen.getByRole("button", { name: /keluar/i });
+			const logoutButton = screen.getByRole("button", { name: /keluar akun/i });
 			await user.click(logoutButton);
 
 			await waitFor(() => {
