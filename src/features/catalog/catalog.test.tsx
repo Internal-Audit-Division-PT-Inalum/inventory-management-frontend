@@ -220,6 +220,9 @@ describe("Catalog Feature Full Integration Suite", () => {
 			expect(screen.getByText("Kertas A4 Sinar Dunia 80gsm")).toBeDefined();
 		});
 
+		// Buka panel filter sekunder terlebih dahulu
+		await user.click(screen.getByTestId("catalog-filter-toggle"));
+
 		// Klik tab Habis Pakai
 		const consumableTab = screen.getByTestId("type-tab-consumable");
 		await user.click(consumableTab);
@@ -251,6 +254,7 @@ describe("Catalog Feature Full Integration Suite", () => {
 			expect(screen.getByText("Kertas A4 Sinar Dunia 80gsm")).toBeDefined();
 		});
 
+		fireEvent.click(screen.getByTestId("catalog-filter-toggle"));
 		const stockSelect = screen.getByTestId("stock-filter-select");
 
 		// Pilih status stok "low_or_empty"
