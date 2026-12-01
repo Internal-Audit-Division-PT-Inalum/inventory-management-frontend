@@ -29,9 +29,13 @@ test.describe("E2E Authentication Journey", () => {
 		await page.fill("#login-pin", "123456");
 		await page.click('button[type="submit"]');
 
-		// Redirect ke dashboard home
+		// Redirect ke dashboard home (namecode MRA tampil di header)
 		await expect(page).toHaveURL("/");
 		await expect(page.locator("text=MRA").first()).toBeVisible();
+
+		// Buka halaman Profil untuk verifikasi nama lengkap pegawai
+		await page.click('[data-testid="bottom-nav-profile"]');
+		await expect(page).toHaveURL(/\/profile/);
 		await expect(
 			page.locator("text=Muhammad Ridwan Auditor").first(),
 		).toBeVisible();
@@ -47,8 +51,10 @@ test.describe("E2E Authentication Journey", () => {
 
 		await expect(page).toHaveURL("/");
 
-		// Klik tombol logout di kartu profil
-		const logoutBtn = page.locator('button[aria-label="Keluar"]');
+		// Buka halaman Profil dan klik tombol keluar akun
+		await page.click('[data-testid="bottom-nav-profile"]');
+		await expect(page).toHaveURL(/\/profile/);
+		const logoutBtn = page.locator('[data-testid="profile-logout-button"]');
 		await expect(logoutBtn).toBeVisible();
 		await logoutBtn.click();
 
@@ -84,8 +90,10 @@ test.describe("E2E Authentication Journey", () => {
 		await expect(closeFeedbackBtn).toBeVisible();
 		await closeFeedbackBtn.click();
 
-		// Klik tombol logout
-		const logoutBtn = page.locator('button[aria-label="Keluar"]');
+		// Buka halaman Profil dan klik tombol keluar akun
+		await page.click('[data-testid="bottom-nav-profile"]');
+		await expect(page).toHaveURL(/\/profile/);
+		const logoutBtn = page.locator('[data-testid="profile-logout-button"]');
 		await expect(logoutBtn).toBeVisible();
 		await logoutBtn.click();
 
