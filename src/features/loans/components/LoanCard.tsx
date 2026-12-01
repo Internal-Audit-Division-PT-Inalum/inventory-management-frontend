@@ -13,6 +13,7 @@ import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatRelative, formatWib } from "@/lib/time";
 import { cn, resolveMediaUrl } from "@/lib/utils";
 import type { AssetLoan, ProjectedAssetLoan } from "../types";
 import { LoanReturnTimeline } from "./LoanReturnTimeline";
@@ -21,50 +22,6 @@ export interface LoanCardProps {
 	loan: AssetLoan | ProjectedAssetLoan;
 	onReturnClick?: (loan: AssetLoan | ProjectedAssetLoan) => void;
 	className?: string;
-}
-
-/**
- * Format tanggal dalam format resmi Indonesia (WIB)
- */
-function formatWibDate(dateString: string): string {
-	try {
-		const date = new Date(dateString);
-		if (Number.isNaN(date.getTime())) return dateString;
-		return new Intl.DateTimeFormat("id-ID", {
-			day: "numeric",
-			month: "short",
-			year: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-			timeZone: "Asia/Jakarta",
-		}).format(date);
-	} catch {
-		return dateString;
-	}
-}
-
-/**
- * Hitung durasi waktu peminjaman yang ramah pengguna
- */
-function formatTimeAgo(dateString: string): string {
-	try {
-		const now = Date.now();
-		const then = new Date(dateString).getTime();
-		const diffMs = now - then;
-		if (Number.isNaN(diffMs)) return "";
-
-		const diffMinutes = Math.floor(diffMs / 60000);
-		if (diffMinutes < 1) return "Baru saja";
-		if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
-
-		const diffHours = Math.floor(diffMinutes / 60);
-		if (diffHours < 24) return `${diffHours} jam lalu`;
-
-		const diffDays = Math.floor(diffHours / 24);
-		return `${diffDays} hari lalu`;
-	} catch {
-		return "";
-	}
 }
 
 export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
@@ -94,9 +51,12 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 
 	const itemName = loan.item_name || loan.item?.name || "Barang Aset";
 	const itemSku = loan.item_sku || loan.item?.sku || "SKU-AST";
+	const itemUnitBadge = loan.item?.unit || "Unit";
+	const itemUnit = loan.item?.unit || "unit";
 	const resolvedImageUrl = resolveMediaUrl(loan.image_thumb_url);
-	const timeAgo = formatTimeAgo(loan.borrowed_at);
+	const timeAgo = formatRelative(loan.borrowed_at);
 	const hasReturnHistory = Boolean(loan.returns && loan.returns.length > 0);
+	const historyPanelId = `loan-history-${loan.id}`;
 
 	return (
 		<Card
@@ -120,63 +80,72 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 								loading="lazy"
 							/>
 						) : (
-							<div className="flex h-full w-full items-center justify-center bg-blue-50/80 text-[#004785]">
-								<ShieldAlert className="h-6 w-6 stroke-[1.8]" />
+							<div className="flex h-full w-full items-center justify-center bg-primary-50 text-primary">
+								<ShieldAlert
+									className="h-6 w-6 stroke-[1.8]"
+									aria-hidden="true"
+								/>
 							</div>
 						)}
 					</div>
 
 					<div className="flex-1 min-w-0">
 						<div className="flex items-center justify-between gap-2 mb-1">
-							<span className="font-mono text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
+							<span className="font-mono text-xs font-semibold text-slate-600 uppercase tracking-wider truncate">
 								{itemSku}
 							</span>
 
 							{isPendingSync ? (
 								<Badge
 									variant="outline"
-									className="border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-semibold shrink-0"
+									className="border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-semibold shrink-0"
 								>
-									<Clock className="mr-1 h-3 w-3 animate-pulse text-amber-600" />
+									<Clock
+										className="mr-1 h-3 w-3 text-amber-700"
+										aria-hidden="true"
+									/>
 									Lunas (Menunggu Sinkron)
 								</Badge>
 							) : isFullyReturned ? (
 								<Badge
 									variant="outline"
-									className="border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0"
+									className="border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] font-semibold shrink-0"
 								>
-									<CheckCircle2 className="mr-1 h-3 w-3" />
+									<CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
 									Lunas
 								</Badge>
 							) : isPartiallyReturned ? (
 								<Badge
 									variant="outline"
-									className="border-amber-200 bg-amber-50 text-amber-700 text-[11px] font-semibold shrink-0"
+									className="border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold shrink-0"
 								>
-									<Clock className="mr-1 h-3 w-3" />
-									Sisa {loan.outstanding_quantity} Unit
+									<Clock className="mr-1 h-3 w-3" aria-hidden="true" />
+									Sisa {loan.outstanding_quantity} {itemUnitBadge}
 								</Badge>
 							) : (
 								<Badge
 									variant="outline"
-									className="border-blue-200 bg-blue-50 text-[#004785] text-[11px] font-semibold shrink-0"
+									className="border-blue-200 bg-primary-50 text-primary text-[11px] font-semibold shrink-0"
 								>
-									{loan.quantity} Unit
+									{loan.quantity} {itemUnitBadge}
 								</Badge>
 							)}
 						</div>
 
-						<h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+						<h2 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
 							{itemName}
-						</h3>
+						</h2>
 
-						<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+						<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
 							<div className="flex items-center gap-1">
-								<Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-								<span>{formatWibDate(loan.borrowed_at)} WIB</span>
+								<Calendar
+									className="h-3.5 w-3.5 text-slate-500 shrink-0"
+									aria-hidden="true"
+								/>
+								<span>{formatWib(loan.borrowed_at)}</span>
 							</div>
 							{timeAgo && (
-								<span className="text-slate-400 font-medium">({timeAgo})</span>
+								<span className="text-slate-600 font-medium">({timeAgo})</span>
 							)}
 						</div>
 					</div>
@@ -187,12 +156,15 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 						data-testid={`pending-return-notice-${loan.id}`}
 						className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50/90 px-3 py-2 text-xs text-amber-900 border border-amber-200/70"
 					>
-						<Clock className="h-4 w-4 shrink-0 text-amber-600 animate-pulse" />
+						<Clock
+							className="h-4 w-4 shrink-0 text-amber-700"
+							aria-hidden="true"
+						/>
 						<div className="flex-1 min-w-0">
 							<span className="font-semibold">
-								{pendingReturnQty} unit pengembalian
+								{pendingReturnQty} {itemUnit} pengembalian
 							</span>{" "}
-							<span className="text-amber-800/90">
+							<span className="text-amber-900">
 								sedang dalam antrean perangkat dan menunggu sinkronisasi.
 							</span>
 						</div>
@@ -202,15 +174,22 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 				{isPartiallyReturned && (
 					<div className="mt-3.5 pt-3 border-t border-slate-100">
 						<div className="flex items-center justify-between text-xs mb-1.5">
-							<span className="text-slate-500">Progres Pengembalian:</span>
-							<span className="font-semibold text-slate-700">
-								{loan.returned_quantity} dari {loan.quantity} unit (
+							<span className="text-slate-600">Progres Pengembalian:</span>
+							<span className="font-semibold text-slate-800">
+								{loan.returned_quantity} dari {loan.quantity} {itemUnit} (
 								{returnProgress}%)
 							</span>
 						</div>
-						<div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+						<div
+							role="progressbar"
+							aria-label="Progres pengembalian aset"
+							aria-valuenow={returnProgress}
+							aria-valuemin={0}
+							aria-valuemax={100}
+							className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+						>
 							<div
-								className="h-full bg-amber-500 transition-all duration-300 rounded-full"
+								className="h-full bg-amber-600 transition-all duration-300 rounded-full"
 								style={{ width: `${returnProgress}%` }}
 							/>
 						</div>
@@ -218,9 +197,12 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 				)}
 
 				{isPendingSync && (
-					<div className="mt-3.5 pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs text-amber-800">
+					<div className="mt-3.5 pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs text-amber-900">
 						<span className="flex items-center gap-1.5 font-medium">
-							<Clock className="h-3.5 w-3.5 text-amber-600" />
+							<Clock
+								className="h-3.5 w-3.5 text-amber-700"
+								aria-hidden="true"
+							/>
 							Pengembalian lunas dalam antrean sinkronisasi
 						</span>
 					</div>
@@ -231,30 +213,33 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 					onReturnClick && (
 						<div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
 							<div className="text-xs text-slate-600">
-								<span className="text-slate-400">Harus Kembali: </span>
+								<span>Harus Kembali: </span>
 								<strong className="text-slate-900 font-bold">
-									{loan.outstanding_quantity} unit
+									{loan.outstanding_quantity} {itemUnit}
 								</strong>
 							</div>
 
 							<Button
 								type="button"
-								size="sm"
+								size="touch"
 								onClick={() => onReturnClick(loan)}
-								className="bg-[#004785] hover:bg-[#00386b] text-white text-xs font-semibold h-9 px-3.5 rounded-xl shadow-2xs active:scale-95 transition-all"
+								className="bg-primary hover:bg-primary-dark text-white text-xs font-semibold px-4 rounded-xl shadow-2xs active:scale-95 transition-all"
 							>
-								<RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+								<RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
 								<span>Kembalikan</span>
-								<ArrowRight className="ml-1 h-3 w-3 opacity-60" />
+								<ArrowRight
+									className="ml-1 h-3 w-3 opacity-80"
+									aria-hidden="true"
+								/>
 							</Button>
 						</div>
 					)}
 
 				{isFullyReturned && !isPendingSync && loan.fully_returned_at && (
-					<div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-						<span>Selesai & Lunas:</span>
-						<span className="font-semibold text-emerald-700">
-							{formatWibDate(loan.fully_returned_at)} WIB
+					<div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+						<span>Selesai &amp; Lunas:</span>
+						<span className="font-semibold text-emerald-800">
+							{formatWib(loan.fully_returned_at)}
 						</span>
 					</div>
 				)}
@@ -263,27 +248,32 @@ export function LoanCard({ loan, onReturnClick, className }: LoanCardProps) {
 					<div className="mt-3.5 pt-3 border-t border-slate-100">
 						<button
 							type="button"
+							aria-expanded={isHistoryOpen}
+							aria-controls={historyPanelId}
 							onClick={() => setIsHistoryOpen((prev) => !prev)}
-							className="flex items-center justify-between w-full text-xs font-semibold text-[#004785] hover:text-[#00386b] py-1 transition-colors"
+							className="flex min-h-[44px] items-center justify-between w-full rounded-lg px-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
 							<div className="flex items-center gap-1.5">
-								<History className="h-3.5 w-3.5" />
+								<History className="h-3.5 w-3.5" aria-hidden="true" />
 								<span>
 									Riwayat Pengembalian ({loan.returns?.length || 0} Tahap)
 								</span>
 							</div>
 							{isHistoryOpen ? (
-								<ChevronUp className="h-4 w-4" />
+								<ChevronUp className="h-4 w-4" aria-hidden="true" />
 							) : (
-								<ChevronDown className="h-4 w-4" />
+								<ChevronDown className="h-4 w-4" aria-hidden="true" />
 							)}
 						</button>
 
 						{isHistoryOpen && (
-							<LoanReturnTimeline
-								returns={loan.returns || []}
-								totalBorrowedQuantity={loan.quantity}
-							/>
+							<div id={historyPanelId}>
+								<LoanReturnTimeline
+									returns={loan.returns || []}
+									totalBorrowedQuantity={loan.quantity}
+									itemUnit={loan.item?.unit}
+								/>
+							</div>
 						)}
 					</div>
 				)}

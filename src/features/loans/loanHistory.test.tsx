@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type * as React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoansPage } from "@/pages/LoansPage";
 import { LoanCard } from "./components/LoanCard";
@@ -21,7 +22,9 @@ function createTestQueryClient() {
 function renderWithQueryClient(ui: React.ReactElement) {
 	const testClient = createTestQueryClient();
 	return render(
-		<QueryClientProvider client={testClient}>{ui}</QueryClientProvider>,
+		<QueryClientProvider client={testClient}>
+			<MemoryRouter>{ui}</MemoryRouter>
+		</QueryClientProvider>,
 	);
 }
 
@@ -154,7 +157,7 @@ describe("Loan History & Return Timeline Feature Suite", () => {
 			expect(screen.queryByText("Multimeter Digital Fluke 179")).toBeNull();
 
 			// Klik tab "Riwayat Selesai"
-			const historyTabBtn = screen.getByRole("button", {
+			const historyTabBtn = screen.getByRole("tab", {
 				name: /riwayat selesai/i,
 			});
 			fireEvent.click(historyTabBtn);
@@ -166,7 +169,7 @@ describe("Loan History & Return Timeline Feature Suite", () => {
 			).toBeNull();
 
 			// Klik kembali ke tab "Pinjaman Aktif"
-			const activeTabBtn = screen.getByRole("button", {
+			const activeTabBtn = screen.getByRole("tab", {
 				name: /pinjaman aktif/i,
 			});
 			fireEvent.click(activeTabBtn);
@@ -191,7 +194,7 @@ describe("Loan History & Return Timeline Feature Suite", () => {
 			});
 
 			// Pindah ke tab riwayat selesai
-			const historyTabBtn = screen.getByRole("button", {
+			const historyTabBtn = screen.getByRole("tab", {
 				name: /riwayat selesai/i,
 			});
 			fireEvent.click(historyTabBtn);
