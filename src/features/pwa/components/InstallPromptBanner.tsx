@@ -10,12 +10,6 @@ export interface InstallPromptBannerProps {
 	onInstalled?: () => void;
 }
 
-/**
- * Banner Pemasangan PWA Inventaris PT INALUM:
- * - Menangani prompt otomatis berbasis dialog native peramban untuk Android / Chromium.
- * - Memberikan kartu panduan visual intuitif "Tambah ke Layar Utama" khusus pengguna iOS Safari.
- * - Dilengkapi fitur cooldown penolakan (dismiss) dan auto-hide pada mode standalone.
- */
 export function InstallPromptBanner({
 	className,
 	forceShow = false,
@@ -33,12 +27,10 @@ export function InstallPromptBanner({
 
 	const [isInstalling, setIsInstalling] = React.useState(false);
 
-	// Jangan tampilkan jika sudah standalone (kecuali mode forceShow aktif)
 	if (isStandalone && !forceShow) {
 		return null;
 	}
 
-	// Jangan tampilkan jika pengguna telah menutup prompt baru-baru ini (kecuali forceShow)
 	if (isDismissed && !forceShow) {
 		return null;
 	}
@@ -48,7 +40,6 @@ export function InstallPromptBanner({
 	const isIosMode =
 		forceMode === "ios" || (!canInstall && isIosSafari && !isStandalone);
 
-	// Jika bukan skenario pemasangan yang didukung, sembunyikan banner
 	if (!isAndroidMode && !isIosMode && !forceShow) {
 		return null;
 	}
@@ -65,9 +56,6 @@ export function InstallPromptBanner({
 		}
 	};
 
-	// ---------------------------------------------------------------------------
-	// TAMPILAN KHUSUS IOS SAFARI (Panduan Tambah ke Layar Utama)
-	// ---------------------------------------------------------------------------
 	if (isIosMode) {
 		return (
 			<section
@@ -81,44 +69,50 @@ export function InstallPromptBanner({
 					type="button"
 					onClick={dismissPrompt}
 					aria-label="Tutup panduan"
-					className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-blue-100/50 hover:text-slate-600 active:scale-95 transition-all"
+					className="absolute top-1.5 right-1.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-slate-600 hover:bg-blue-100/60 hover:text-slate-900 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
-					<X className="h-4 w-4" />
+					<X className="h-4 w-4" aria-hidden="true" />
 				</button>
 
 				<div className="flex items-start gap-3">
-					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#004785] text-white shadow-xs">
-						<Smartphone className="h-5 w-5" />
+					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
+						<Smartphone className="h-5 w-5" aria-hidden="true" />
 					</div>
 
-					<div className="min-w-0 flex-1 pr-6">
-						<h3 className="text-xs font-bold text-slate-900 leading-tight">
+					<div className="min-w-0 flex-1 pr-8">
+						<p className="text-xs font-bold text-slate-900 leading-tight">
 							Pasang di Layar Utama iPhone
-						</h3>
-						<p className="text-[11px] text-slate-600 mt-0.5">
+						</p>
+						<p className="text-xs text-slate-600 mt-0.5">
 							Pasang aplikasi inventaris untuk akses cepat dan menjaga sesi
 							tetap aktif tanpa batas 7 hari Safari.
 						</p>
 
-						<div className="mt-2.5 space-y-1.5 rounded-lg border border-blue-100 bg-white/90 p-2.5 text-[11px] text-slate-700">
+						<div className="mt-2.5 space-y-1.5 rounded-lg border border-blue-100 bg-white/90 p-2.5 text-xs text-slate-700">
 							<div className="flex items-center gap-2">
-								<span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-[9px] text-[#004785]">
+								<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 font-bold text-[11px] text-primary">
 									1
 								</span>
 								<span>
 									Ketuk tombol <strong>Bagikan (Share)</strong>{" "}
-									<Share className="inline h-3.5 w-3.5 text-blue-600 align-text-bottom" />{" "}
+									<Share
+										className="inline h-3.5 w-3.5 text-primary align-text-bottom"
+										aria-hidden="true"
+									/>{" "}
 									di bilah bawah Safari.
 								</span>
 							</div>
 
 							<div className="flex items-center gap-2">
-								<span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-[9px] text-[#004785]">
+								<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 font-bold text-[11px] text-primary">
 									2
 								</span>
 								<span>
 									Pilih menu <strong>Tambah ke Layar Utama</strong>{" "}
-									<PlusSquare className="inline h-3.5 w-3.5 text-slate-700 align-text-bottom" />
+									<PlusSquare
+										className="inline h-3.5 w-3.5 text-slate-700 align-text-bottom"
+										aria-hidden="true"
+									/>
 									.
 								</span>
 							</div>
@@ -128,7 +122,7 @@ export function InstallPromptBanner({
 							<button
 								type="button"
 								onClick={dismissPrompt}
-								className="rounded-lg bg-[#004785] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#00386b] active:scale-95 transition-all"
+								className="min-h-[40px] rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 							>
 								Saya Mengerti
 							</button>
@@ -139,9 +133,6 @@ export function InstallPromptBanner({
 		);
 	}
 
-	// ---------------------------------------------------------------------------
-	// TAMPILAN ANDROID / CHROMIUM (Native Install Prompt)
-	// ---------------------------------------------------------------------------
 	return (
 		<section
 			aria-label="Prompt Pasang Aplikasi Android"
@@ -152,26 +143,26 @@ export function InstallPromptBanner({
 		>
 			<div className="flex items-center justify-between gap-3">
 				<div className="flex items-center gap-3 min-w-0">
-					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#004785] text-xs font-bold text-white shadow-xs">
+					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white shadow-xs">
 						IIA
 					</div>
 
 					<div className="min-w-0">
-						<h3 className="text-xs font-bold text-slate-900 leading-tight truncate">
+						<p className="text-xs font-bold text-slate-900 leading-tight truncate">
 							Pasang Aplikasi Inventaris
-						</h3>
-						<p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-							Akses instan dari layar utama & simpan stok offline.
+						</p>
+						<p className="text-xs text-slate-600 mt-0.5 leading-snug">
+							Akses instan dari layar utama &amp; simpan stok offline.
 						</p>
 					</div>
 				</div>
 
-				<div className="flex items-center gap-2 shrink-0">
+				<div className="flex items-center gap-1.5 shrink-0">
 					<button
 						type="button"
 						onClick={dismissPrompt}
 						aria-label="Tutup penawaran pasang"
-						className="px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg active:scale-95 transition-all"
+						className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
 						Nanti
 					</button>
@@ -180,9 +171,9 @@ export function InstallPromptBanner({
 						type="button"
 						onClick={handleInstallClick}
 						disabled={isInstalling}
-						className="inline-flex items-center gap-1.5 rounded-lg bg-[#004785] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#00386b] active:scale-95 disabled:opacity-50 transition-all select-none"
+						className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark active:scale-95 disabled:opacity-50 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
-						<Download className="h-3.5 w-3.5" />
+						<Download className="h-3.5 w-3.5" aria-hidden="true" />
 						<span>{isInstalling ? "Memasang..." : "Pasang"}</span>
 					</button>
 				</div>
