@@ -13,7 +13,12 @@ export interface UseCatalogItemsOptions {
 	locationId?: string;
 	rackCode?: string;
 	type?: InventoryItemType | "all";
-	stockStatus?: "all" | "low_or_empty" | "available";
+	stockStatus?:
+		| "all"
+		| "low_or_empty"
+		| "low"
+		| "critical_or_empty"
+		| "available";
 	sortBy?: "name" | "sku" | "stock_asc" | "stock_desc" | "updated_at";
 }
 
@@ -67,15 +72,37 @@ export function useCatalogItems(
 		const requestId = ++loadRequestIdRef.current;
 
 		try {
+			const dbStockStatus =
+				stockStatus === "low" || stockStatus === "critical_or_empty"
+					? "low_or_empty"
+					: stockStatus && stockStatus !== "all"
+						? stockStatus
+						: undefined;
+
 			const queryOptions = {
 				searchTerm: searchTerm.trim() || undefined,
 				locationId: locationId && locationId !== "all" ? locationId : undefined,
 				type: type && type !== "all" ? type : undefined,
-				stockStatus:
-					stockStatus && stockStatus !== "all" ? stockStatus : undefined,
+				stockStatus: dbStockStatus,
 			};
 
 			const data = await db.getCatalogItems(queryOptions);
+
+			const refinedData =
+				stockStatus === "low"
+					? data.filter(
+							(item) =>
+								item.current_stock > 0 &&
+								item.current_stock <= item.minimum_stock,
+						)
+					: stockStatus === "critical_or_empty"
+						? data.filter(
+								(item) =>
+									item.current_stock === 0 ||
+									(item.minimum_stock > 0 &&
+										item.current_stock <= Math.ceil(item.minimum_stock * 0.5)),
+							)
+						: data;
 
 			// Ambil transaksi antrean outbox yang belum tersinkronkan (pending / syncing)
 			const pendingOutbox = await db.outbox
@@ -84,9 +111,12 @@ export function useCatalogItems(
 				.toArray();
 
 			// Hitung proyeksi stok lokal untuk seluruh barang katalog (Task P5.8)
-			const projectedMap = calculateProjectedStocksBatch(data, pendingOutbox);
+			const projectedMap = calculateProjectedStocksBatch(
+				refinedData,
+				pendingOutbox,
+			);
 
-			const enrichedWithProjections = data.map((item) => {
+			const enrichedWithProjections = refinedData.map((item) => {
 				const proj = projectedMap.get(item.id);
 				return {
 					...item,
