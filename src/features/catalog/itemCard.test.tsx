@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Item } from "@/types/api";
 import { ItemCard, ItemCardSkeleton } from "./components/ItemCard";
@@ -79,7 +80,7 @@ describe("ItemCard Component", () => {
 
 		expect(screen.getByText("Proyektor Epson EB-X400")).toBeDefined();
 		expect(screen.getByText("AST-PRJ-EPS")).toBeDefined();
-		expect(screen.getByText("Peralatan")).toBeDefined();
+		expect(screen.getByText("Aset")).toBeDefined();
 		expect(screen.getByText("Tersedia 3 · Dipinjam 2 unit")).toBeDefined();
 	});
 
@@ -124,7 +125,8 @@ describe("ItemCard Component", () => {
 		).toBeNull();
 	});
 
-	it("triggers onSelect callback on click and keyboard press (Enter / Space)", () => {
+	it("triggers onSelect callback on click and native keyboard activation (Enter / Space)", async () => {
+		const user = userEvent.setup();
 		const onSelectSpy = vi.fn();
 		render(<ItemCard item={mockConsumable} onSelect={onSelectSpy} />);
 
@@ -132,17 +134,15 @@ describe("ItemCard Component", () => {
 			name: /Pilih Kertas HVS A4 80gr/i,
 		});
 
-		// Click
-		fireEvent.click(card);
+		await user.click(card);
 		expect(onSelectSpy).toHaveBeenCalledTimes(1);
 		expect(onSelectSpy).toHaveBeenCalledWith(mockConsumable);
 
-		// Enter key
-		fireEvent.keyDown(card, { key: "Enter" });
+		card.focus();
+		await user.keyboard("{Enter}");
 		expect(onSelectSpy).toHaveBeenCalledTimes(2);
 
-		// Space key
-		fireEvent.keyDown(card, { key: " " });
+		await user.keyboard(" ");
 		expect(onSelectSpy).toHaveBeenCalledTimes(3);
 	});
 
