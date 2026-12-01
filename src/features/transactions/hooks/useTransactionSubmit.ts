@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import type { AppError } from "@/lib/errors";
 import type { Item } from "@/types/api";
@@ -28,6 +28,8 @@ export interface UseTransactionSubmitResult {
  */
 export function useTransactionSubmit(): UseTransactionSubmitResult {
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const submittingRef = useRef(false);
+	const inFlightPromiseRef = useRef<Promise<TransactSubmitResult> | null>(null);
 	const [lastResult, setLastResult] = useState<TransactSubmitResult | null>(
 		null,
 	);
@@ -42,31 +44,45 @@ export function useTransactionSubmit(): UseTransactionSubmitResult {
 			action: TransactionAction,
 			formData: TransactionFormData,
 		): Promise<TransactSubmitResult> => {
+			if (submittingRef.current && inFlightPromiseRef.current) {
+				return inFlightPromiseRef.current;
+			}
+
+			submittingRef.current = true;
 			setIsSubmitting(true);
 			setError(null);
 
-			try {
-				const result = await enqueueAndProcessTransaction({
-					item,
-					action,
-					formData,
-					employeeId,
-				});
+			const promise = (async () => {
+				try {
+					const result = await enqueueAndProcessTransaction({
+						item,
+						action,
+						formData,
+						employeeId,
+					});
 
-				setLastResult(result);
-				if (result.error && !result.success) {
-					setError(result.error);
+					setLastResult(result);
+					if (result.error && !result.success) {
+						setError(result.error);
+					}
+
+					return result;
+				} finally {
+					submittingRef.current = false;
+					inFlightPromiseRef.current = null;
+					setIsSubmitting(false);
 				}
+			})();
 
-				return result;
-			} finally {
-				setIsSubmitting(false);
-			}
+			inFlightPromiseRef.current = promise;
+			return promise;
 		},
 		[employeeId],
 	);
 
 	const reset = useCallback(() => {
+		submittingRef.current = false;
+		inFlightPromiseRef.current = null;
 		setLastResult(null);
 		setError(null);
 		setIsSubmitting(false);

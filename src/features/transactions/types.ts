@@ -14,7 +14,7 @@ export interface ItemDetailSheetProps {
 		item: Item,
 		action: TransactionAction,
 		data: TransactionFormData,
-	) => Promise<void> | void;
+	) => Promise<unknown> | unknown;
 	enableInternalForm?: boolean;
 	isSubmitting?: boolean;
 	className?: string;

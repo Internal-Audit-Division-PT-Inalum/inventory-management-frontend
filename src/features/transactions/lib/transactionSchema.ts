@@ -11,7 +11,7 @@ export const LARGE_QUANTITY_STOCK_RATIO = 0.5;
  */
 export const baseTransactionSchema = z.object({
 	quantity: z
-		.number()
+		.number({ error: "Jumlah wajib diisi angka bulat minimal 1." })
 		.int("Jumlah harus berupa bilangan bulat.")
 		.min(1, "Jumlah minimal 1 unit.")
 		.max(
@@ -63,6 +63,12 @@ export function createTransactionSchema(
 					path: ["quantity"],
 				});
 			}
+		} else if (action === "return" && data.quantity > maxAvailableStock) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: `Jumlah pengembalian melebihi aset yang sedang dipinjam (${maxAvailableStock} unit).`,
+				path: ["quantity"],
+			});
 		}
 	});
 }
