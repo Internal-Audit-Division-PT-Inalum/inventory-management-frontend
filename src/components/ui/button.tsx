@@ -3,12 +3,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-150 outline-none select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-800/40",
+	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-150 outline-none select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/40",
 	{
 		variants: {
 			variant: {
 				default:
-					"bg-[#004785] text-white shadow-sm hover:bg-[#00386b] active:bg-[#002f59]",
+					"bg-primary text-white shadow-sm hover:bg-primary-dark active:bg-primary-dark",
 				teal: "bg-teal-600 text-white shadow-sm hover:bg-teal-700 active:bg-teal-800",
 				secondary:
 					"bg-slate-100 text-slate-800 hover:bg-slate-200/80 active:bg-slate-200",
@@ -17,7 +17,7 @@ const buttonVariants = cva(
 				destructive:
 					"bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800",
 				ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-				link: "text-[#004785] underline-offset-4 hover:underline",
+				link: "text-primary underline-offset-4 hover:underline",
 			},
 			size: {
 				default: "h-10 px-4 py-2",
@@ -37,9 +37,7 @@ const buttonVariants = cva(
 
 export interface ButtonProps
 	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-		VariantProps<typeof buttonVariants> {
-	asChild?: boolean;
-}
+		VariantProps<typeof buttonVariants> {}
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, variant, size, type = "button", ...props }, ref) => {
