@@ -121,10 +121,10 @@ describe("Layout Components Suite", () => {
 			);
 
 			const loansTab = screen.getByTestId("bottom-nav-loans");
-			expect(loansTab.getAttribute("aria-selected")).toBe("true");
+			expect(loansTab.getAttribute("aria-current")).toBe("page");
 
 			const catalogTab = screen.getByTestId("bottom-nav-catalog");
-			expect(catalogTab.getAttribute("aria-selected")).toBe("false");
+			expect(catalogTab.getAttribute("aria-current")).toBeNull();
 		});
 
 		it("displays dynamic outbox badge when pending transactions exist in IndexedDB", async () => {

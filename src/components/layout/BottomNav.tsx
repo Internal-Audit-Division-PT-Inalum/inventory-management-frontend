@@ -73,10 +73,7 @@ export function BottomNav({ className }: BottomNavProps) {
 				className,
 			)}
 		>
-			<div
-				role="tablist"
-				className="mx-auto flex h-14 max-w-md items-center justify-around px-2"
-			>
+			<div className="mx-auto flex h-14 max-w-lg md:max-w-2xl lg:max-w-4xl items-center justify-around px-2">
 				{navItems.map((item) => {
 					const isActive = item.isActiveRoute(location.pathname);
 					const Icon = item.icon;
@@ -85,43 +82,60 @@ export function BottomNav({ className }: BottomNavProps) {
 						<NavLink
 							key={item.to}
 							to={item.to}
-							role="tab"
-							aria-selected={isActive}
+							aria-current={isActive ? "page" : undefined}
 							aria-label={item.label}
 							data-testid={item.testId}
 							className={cn(
-								"group flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 select-none touch-target min-h-[48px]",
+								"group flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 select-none touch-target min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 								isActive
-									? "text-[#004785] font-semibold"
-									: "text-slate-500 hover:text-slate-900 active:scale-95",
+									? "text-primary font-semibold"
+									: "text-slate-600 hover:text-slate-900 active:scale-95",
 							)}
 						>
 							<div
 								className={cn(
 									"relative flex items-center justify-center h-7 w-12 rounded-full transition-all",
 									isActive
-										? "bg-blue-50 text-[#004785]"
-										: "text-slate-500 group-hover:bg-slate-100",
+										? "bg-primary-50 text-primary"
+										: "text-slate-600 group-hover:bg-slate-100",
 								)}
 							>
-								<Icon className="h-5 w-5 transition-transform" />
+								<Icon
+									className="h-5 w-5 transition-transform"
+									aria-hidden="true"
+								/>
 
-								{item.showBadge && pendingOutboxCount > 0 && (
-									<span
-										role="status"
-										data-testid="outbox-badge-count"
-										className="absolute -top-1 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white shadow-xs animate-pulse"
-										aria-label={`${pendingOutboxCount} antrean transaksi tertunda`}
-									>
-										{pendingOutboxCount > 99 ? "99+" : pendingOutboxCount}
-									</span>
-								)}
+								<span
+									role="status"
+									aria-live="polite"
+									data-testid={
+										item.showBadge && pendingOutboxCount > 0
+											? "outbox-badge-count"
+											: undefined
+									}
+									className={cn(
+										item.showBadge && pendingOutboxCount > 0
+											? "absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-amber-700 px-1 text-[11px] font-bold text-white shadow-xs"
+											: "sr-only",
+									)}
+									aria-label={
+										item.showBadge && pendingOutboxCount > 0
+											? `${pendingOutboxCount} antrean transaksi tertunda`
+											: undefined
+									}
+								>
+									{item.showBadge && pendingOutboxCount > 0
+										? pendingOutboxCount > 99
+											? "99+"
+											: pendingOutboxCount
+										: ""}
+								</span>
 							</div>
 
 							<span
 								className={cn(
-									"text-[10px] tracking-tight mt-0.5 leading-none transition-colors",
-									isActive ? "font-bold text-[#004785]" : "text-slate-500",
+									"text-[11px] tracking-tight mt-0.5 leading-none transition-colors",
+									isActive ? "font-bold text-primary" : "text-slate-600",
 								)}
 							>
 								{item.label}
