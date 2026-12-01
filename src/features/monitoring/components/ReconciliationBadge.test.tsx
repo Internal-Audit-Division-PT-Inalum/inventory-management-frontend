@@ -49,11 +49,11 @@ describe("ReconciliationBadge Component (Task P6.3)", () => {
 
 		render(<ReconciliationBadge reconciliation={pendingResult} />);
 
-		expect(screen.getByText("Divergensi Terkendali")).toBeDefined();
+		expect(screen.getByText("Menunggu Sinkronisasi")).toBeDefined();
 		expect(screen.getByText("Mutasi Antre")).toBeDefined();
 		expect(
 			screen.getByText(
-				/Perbedaan angka terproyeksi akibat transaksi offline di outbox/i,
+				/Perkiraan stok perangkat berbeda sementara karena ada transaksi/i,
 			),
 		).toBeDefined();
 	});
@@ -112,7 +112,9 @@ describe("ReconciliationBadge Component (Task P6.3)", () => {
 		expect(screen.getByText("Perhitungan Mandiri Lokal")).toBeDefined();
 		expect(screen.getByText("Mode Offline")).toBeDefined();
 		expect(
-			screen.getByText(/Monitoring beroperasi penuh berdasarkan data lokal/i),
+			screen.getByText(
+				/Pemantauan berjalan penuh dari data penyimpanan perangkat/i,
+			),
 		).toBeDefined();
 	});
 });
