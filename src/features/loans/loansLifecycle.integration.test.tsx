@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TRANSACTION_COMMITTED_EVENT } from "@/features/transactions/lib/outboxQueue";
 import { db } from "@/lib/db";
@@ -23,7 +24,19 @@ describe("Full Asset Loans Lifecycle & Empty State Integration Suite", () => {
 
 	const renderWithProviders = (ui: React.ReactElement) => {
 		return render(
-			<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+			<QueryClientProvider client={queryClient}>
+				<MemoryRouter initialEntries={["/loans"]}>
+					<Routes>
+						<Route path="/loans" element={ui} />
+						<Route
+							path="/"
+							element={
+								<div data-testid="catalog-home-target">Beranda Katalog</div>
+							}
+						/>
+					</Routes>
+				</MemoryRouter>
+			</QueryClientProvider>,
 		);
 	};
 
@@ -55,9 +68,11 @@ describe("Full Asset Loans Lifecycle & Empty State Integration Suite", () => {
 			});
 			expect(ctaButton).toBeDefined();
 
-			// Klik CTA mengarahkan ke rute katalog
+			// Klik CTA mengarahkan ke rute katalog "/" via React Router
 			fireEvent.click(ctaButton);
-			expect(window.location.hash).toBe("#/");
+			await waitFor(() => {
+				expect(screen.getByTestId("catalog-home-target")).toBeDefined();
+			});
 		});
 
 		it("renders contextual empty state on history tab when no loans are completed", async () => {
@@ -85,7 +100,7 @@ describe("Full Asset Loans Lifecycle & Empty State Integration Suite", () => {
 			});
 
 			// Pindah ke tab Riwayat Selesai
-			const historyTab = screen.getByRole("button", {
+			const historyTab = screen.getByRole("tab", {
 				name: /Riwayat Selesai/i,
 			});
 			fireEvent.click(historyTab);
@@ -238,8 +253,8 @@ describe("Full Asset Loans Lifecycle & Empty State Integration Suite", () => {
 			// Klik tombol "Semua (2)" untuk melunasi
 			fireEvent.click(screen.getByText("Semua (2)"));
 
-			// Keterangan pelunasan LUNAS (0 unit) muncul
-			expect(screen.getByText(/LUNAS \(0 unit\)/)).toBeDefined();
+			// Keterangan pelunasan LUNAS (0 Unit) muncul
+			expect(screen.getByText(/LUNAS \(0 unit\)/i)).toBeDefined();
 
 			// Konfirmasi pelunasan
 			const confirmFinalBtn = screen.getByRole("button", {
@@ -301,7 +316,7 @@ describe("Full Asset Loans Lifecycle & Empty State Integration Suite", () => {
 			});
 
 			// Pindah ke tab "Riwayat Selesai"
-			const historyTab = screen.getByRole("button", {
+			const historyTab = screen.getByRole("tab", {
 				name: /Riwayat Selesai/i,
 			});
 			fireEvent.click(historyTab);

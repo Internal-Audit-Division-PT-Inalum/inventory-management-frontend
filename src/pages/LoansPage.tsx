@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock, Package, RefreshCw } from "lucide-react";
 import * as React from "react";
+import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 import type { Item } from "@/types/api";
 
 export function LoansPage() {
+	const navigate = useNavigate();
 	const [activeTab, setActiveTab] = React.useState<"active" | "history">(
 		"active",
 	);
@@ -116,11 +118,11 @@ export function LoansPage() {
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between gap-3">
 				<div>
-					<h2 className="text-lg font-bold text-slate-900 tracking-tight">
+					<h1 className="text-lg font-bold text-slate-900 tracking-tight">
 						Pinjaman Saya
-					</h2>
-					<p className="text-xs text-slate-500">
-						Aset & peralatan operasional yang sedang Anda gunakan
+					</h1>
+					<p className="text-xs text-slate-600">
+						Aset &amp; peralatan operasional yang sedang Anda gunakan
 					</p>
 				</div>
 
@@ -128,14 +130,16 @@ export function LoansPage() {
 					<Button
 						type="button"
 						variant="outline"
-						size="sm"
+						size="icon-touch"
 						onClick={() => refetch()}
 						disabled={isLoading || isFetching}
-						className="h-8 w-8 p-0 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900"
+						className="rounded-xl border-slate-200 text-slate-600 hover:text-slate-900"
+						aria-label="Segarkan data pinjaman"
 						title="Segarkan data pinjaman"
 					>
 						<RefreshCw
-							className={`h-3.5 w-3.5 ${isFetching ? "animate-spin text-[#004785]" : ""}`}
+							aria-hidden="true"
+							className={`h-4 w-4 ${isFetching ? "animate-spin text-primary" : ""}`}
 						/>
 					</Button>
 
@@ -145,17 +149,20 @@ export function LoansPage() {
 							className="bg-amber-50 text-amber-800 border-amber-300 text-xs font-semibold px-2.5 py-0.5"
 							title={`${stats.totalPendingReturns} unit dalam antrean sinkronisasi`}
 						>
-							<Clock className="mr-1 h-3 w-3 animate-pulse text-amber-600" />
-							{stats.totalPendingReturns} Pending
+							<Clock
+								aria-hidden="true"
+								className="mr-1 h-3 w-3 text-amber-700"
+							/>
+							{stats.totalPendingReturns} Antrean
 						</Badge>
 					)}
 
 					{stats.totalOpenLoans > 0 && (
 						<Badge
 							variant="secondary"
-							className="bg-blue-50 text-[#004785] border-blue-200 text-xs font-semibold px-2.5 py-0.5"
+							className="bg-primary-50 text-primary border-blue-200 text-xs font-semibold px-2.5 py-0.5"
 						>
-							<Package className="mr-1 h-3 w-3" />
+							<Package aria-hidden="true" className="mr-1 h-3 w-3" />
 							{stats.totalOutstandingItems} Unit
 						</Badge>
 					)}
@@ -169,26 +176,33 @@ export function LoansPage() {
 				/>
 			)}
 
-			<div className="flex items-center rounded-xl border border-slate-200 bg-slate-100/70 p-1 text-xs font-semibold">
+			<div
+				role="tablist"
+				aria-label="Kategori pinjaman"
+				className="flex items-center rounded-xl border border-slate-200 bg-slate-100/70 p-1 text-xs font-semibold"
+			>
 				<button
 					type="button"
+					role="tab"
+					aria-selected={activeTab === "active"}
+					aria-controls="loans-tabpanel"
 					onClick={() => setActiveTab("active")}
 					className={cn(
-						"flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all",
+						"flex-1 flex min-h-[44px] items-center justify-center gap-2 py-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 						activeTab === "active"
-							? "bg-white text-[#004785] font-bold shadow-2xs"
+							? "bg-white text-primary font-bold shadow-2xs"
 							: "text-slate-600 hover:text-slate-900",
 					)}
 				>
-					<Clock className="h-3.5 w-3.5" />
+					<Clock aria-hidden="true" className="h-3.5 w-3.5" />
 					<span>Pinjaman Aktif</span>
 					<Badge
 						variant="secondary"
 						className={cn(
-							"px-1.5 py-0 text-[10px] rounded-full",
+							"px-1.5 py-0 text-[11px] rounded-full",
 							activeTab === "active"
-								? "bg-blue-100 text-[#004785]"
-								: "bg-slate-200 text-slate-600",
+								? "bg-primary-100 text-primary"
+								: "bg-slate-200 text-slate-700",
 						)}
 					>
 						{activeLoans.length}
@@ -197,23 +211,26 @@ export function LoansPage() {
 
 				<button
 					type="button"
+					role="tab"
+					aria-selected={activeTab === "history"}
+					aria-controls="loans-tabpanel"
 					onClick={() => setActiveTab("history")}
 					className={cn(
-						"flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-all",
+						"flex-1 flex min-h-[44px] items-center justify-center gap-2 py-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 						activeTab === "history"
-							? "bg-white text-[#004785] font-bold shadow-2xs"
+							? "bg-white text-primary font-bold shadow-2xs"
 							: "text-slate-600 hover:text-slate-900",
 					)}
 				>
-					<CheckCircle2 className="h-3.5 w-3.5" />
+					<CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
 					<span>Riwayat Selesai</span>
 					<Badge
 						variant="secondary"
 						className={cn(
-							"px-1.5 py-0 text-[10px] rounded-full",
+							"px-1.5 py-0 text-[11px] rounded-full",
 							activeTab === "history"
 								? "bg-emerald-100 text-emerald-800"
-								: "bg-slate-200 text-slate-600",
+								: "bg-slate-200 text-slate-700",
 						)}
 					>
 						{historyLoans.length}
@@ -221,44 +238,44 @@ export function LoansPage() {
 				</button>
 			</div>
 
-			<LoanList
-				loans={displayedLoans}
-				isLoading={isLoading}
-				error={error}
-				onRetry={() => refetch()}
-				onReturnClick={activeTab === "active" ? handleReturnClick : undefined}
-				emptyTitle={
-					activeTab === "active"
-						? "Tidak Ada Pinjaman Aktif"
-						: "Belum Ada Riwayat Pinjaman"
-				}
-				emptyMessage={
-					activeTab === "active"
-						? "Tidak ada pinjaman aset yang sedang aktif saat ini."
-						: "Belum ada riwayat pinjaman aset yang telah selesai dikembalikan."
-				}
-				emptyDescription={
-					activeTab === "active"
-						? "Peralatan atau aset yang Anda pinjam dari inventaris akan tercatat dan ditampilkan di sini."
-						: "Seluruh catatan peminjaman aset yang telah dikembalikan lunas akan diarsipkan di sini."
-				}
-				emptyAction={
-					activeTab === "active" ? (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => {
-								window.location.hash = "#/";
-							}}
-							className="mt-2 text-xs font-semibold text-[#004785] border-blue-200 bg-blue-50/50 hover:bg-blue-100/60"
-						>
-							<Package className="mr-1.5 h-3.5 w-3.5" />
-							<span>Buka Katalog & Pinjam Aset</span>
-						</Button>
-					) : undefined
-				}
-			/>
+			<div id="loans-tabpanel" role="tabpanel">
+				<LoanList
+					loans={displayedLoans}
+					isLoading={isLoading}
+					error={error}
+					onRetry={() => refetch()}
+					onReturnClick={activeTab === "active" ? handleReturnClick : undefined}
+					emptyTitle={
+						activeTab === "active"
+							? "Tidak Ada Pinjaman Aktif"
+							: "Belum Ada Riwayat Pinjaman"
+					}
+					emptyMessage={
+						activeTab === "active"
+							? "Tidak ada pinjaman aset yang sedang aktif saat ini."
+							: "Belum ada riwayat pinjaman aset yang telah selesai dikembalikan."
+					}
+					emptyDescription={
+						activeTab === "active"
+							? "Peralatan atau aset yang Anda pinjam dari inventaris akan tercatat dan ditampilkan di sini."
+							: "Seluruh catatan peminjaman aset yang telah dikembalikan lunas akan diarsipkan di sini."
+					}
+					emptyAction={
+						activeTab === "active" ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="touch"
+								onClick={() => navigate("/")}
+								className="mt-2 text-xs font-semibold text-primary border-blue-200 bg-primary-50/70 hover:bg-primary-100/70"
+							>
+								<Package aria-hidden="true" className="mr-1.5 h-4 w-4" />
+								<span>Buka Katalog &amp; Pinjam Aset</span>
+							</Button>
+						) : undefined
+					}
+				/>
+			</div>
 
 			{selectedLoan && (
 				<ReturnLoanDialog
