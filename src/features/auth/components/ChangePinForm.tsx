@@ -107,7 +107,7 @@ export function ChangePinForm({
 				</label>
 				<div className="relative">
 					<div
-						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500"
 						aria-hidden="true"
 					>
 						<Lock className="h-4 w-4" />
@@ -117,17 +117,22 @@ export function ChangePinForm({
 						type={showCurrentPin ? "text" : "password"}
 						inputMode="numeric"
 						pattern="[0-9]*"
+						enterKeyHint="next"
 						maxLength={6}
 						autoComplete="current-password"
 						placeholder="••••••"
 						error={Boolean(errors.current_pin)}
-						className="pl-10 pr-11 font-mono tracking-widest text-base"
+						aria-describedby={
+							errors.current_pin ? "current-pin-error" : "current-pin-helper"
+						}
+						className="pl-10 pr-12 font-mono tracking-widest text-base"
 						{...register("current_pin")}
 					/>
 					<button
 						type="button"
 						onClick={() => setShowCurrentPin(!showCurrentPin)}
-						className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+						aria-pressed={showCurrentPin}
+						className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						aria-label={
 							showCurrentPin
 								? "Sembunyikan PIN saat ini"
@@ -135,9 +140,9 @@ export function ChangePinForm({
 						}
 					>
 						{showCurrentPin ? (
-							<EyeOff className="h-4 w-4" />
+							<EyeOff className="h-4 w-4" aria-hidden="true" />
 						) : (
-							<Eye className="h-4 w-4" />
+							<Eye className="h-4 w-4" aria-hidden="true" />
 						)}
 					</button>
 				</div>
@@ -150,7 +155,7 @@ export function ChangePinForm({
 						{errors.current_pin.message}
 					</p>
 				) : (
-					<p className="text-[11px] text-slate-500">
+					<p id="current-pin-helper" className="text-xs text-slate-600">
 						{isMandatory
 							? "Masukkan PIN sementara yang diberikan oleh Administrator."
 							: "Masukkan 6 digit PIN akun Anda yang aktif saat ini."}
@@ -167,7 +172,7 @@ export function ChangePinForm({
 				</label>
 				<div className="relative">
 					<div
-						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500"
 						aria-hidden="true"
 					>
 						<KeyRound className="h-4 w-4" />
@@ -177,25 +182,30 @@ export function ChangePinForm({
 						type={showNewPin ? "text" : "password"}
 						inputMode="numeric"
 						pattern="[0-9]*"
+						enterKeyHint="next"
 						maxLength={6}
 						autoComplete="new-password"
 						placeholder="••••••"
 						error={Boolean(errors.new_pin)}
-						className="pl-10 pr-11 font-mono tracking-widest text-base"
+						aria-describedby={
+							errors.new_pin ? "new-pin-error" : "new-pin-helper"
+						}
+						className="pl-10 pr-12 font-mono tracking-widest text-base"
 						{...register("new_pin")}
 					/>
 					<button
 						type="button"
 						onClick={() => setShowNewPin(!showNewPin)}
-						className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+						aria-pressed={showNewPin}
+						className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						aria-label={
 							showNewPin ? "Sembunyikan PIN baru" : "Tampilkan PIN baru"
 						}
 					>
 						{showNewPin ? (
-							<EyeOff className="h-4 w-4" />
+							<EyeOff className="h-4 w-4" aria-hidden="true" />
 						) : (
-							<Eye className="h-4 w-4" />
+							<Eye className="h-4 w-4" aria-hidden="true" />
 						)}
 					</button>
 				</div>
@@ -208,7 +218,7 @@ export function ChangePinForm({
 						{errors.new_pin.message}
 					</p>
 				) : (
-					<p className="text-[11px] text-slate-500">
+					<p id="new-pin-helper" className="text-xs text-slate-600">
 						Hindari kombinasi umum seperti 123456 atau angka kembar 111111.
 					</p>
 				)}
@@ -223,7 +233,7 @@ export function ChangePinForm({
 				</label>
 				<div className="relative">
 					<div
-						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+						className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500"
 						aria-hidden="true"
 					>
 						<KeyRound className="h-4 w-4" />
@@ -233,17 +243,22 @@ export function ChangePinForm({
 						type={showConfirmPin ? "text" : "password"}
 						inputMode="numeric"
 						pattern="[0-9]*"
+						enterKeyHint="done"
 						maxLength={6}
 						autoComplete="new-password"
 						placeholder="••••••"
 						error={Boolean(errors.new_pin_confirmation)}
-						className="pl-10 pr-11 font-mono tracking-widest text-base"
+						aria-describedby={
+							errors.new_pin_confirmation ? "confirm-pin-error" : undefined
+						}
+						className="pl-10 pr-12 font-mono tracking-widest text-base"
 						{...register("new_pin_confirmation")}
 					/>
 					<button
 						type="button"
 						onClick={() => setShowConfirmPin(!showConfirmPin)}
-						className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+						aria-pressed={showConfirmPin}
+						className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						aria-label={
 							showConfirmPin
 								? "Sembunyikan konfirmasi PIN"
@@ -251,9 +266,9 @@ export function ChangePinForm({
 						}
 					>
 						{showConfirmPin ? (
-							<EyeOff className="h-4 w-4" />
+							<EyeOff className="h-4 w-4" aria-hidden="true" />
 						) : (
-							<Eye className="h-4 w-4" />
+							<Eye className="h-4 w-4" aria-hidden="true" />
 						)}
 					</button>
 				</div>
