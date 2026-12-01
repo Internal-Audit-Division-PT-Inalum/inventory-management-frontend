@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type * as React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as outboxQueueModule from "@/features/transactions/lib/outboxQueue";
 import { db } from "@/lib/db";
@@ -23,7 +24,9 @@ function createTestQueryClient() {
 function renderWithQueryClient(ui: React.ReactElement) {
 	const testClient = createTestQueryClient();
 	return render(
-		<QueryClientProvider client={testClient}>{ui}</QueryClientProvider>,
+		<QueryClientProvider client={testClient}>
+			<MemoryRouter>{ui}</MemoryRouter>
+		</QueryClientProvider>,
 	);
 }
 

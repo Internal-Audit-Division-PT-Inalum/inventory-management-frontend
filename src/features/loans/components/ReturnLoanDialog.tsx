@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -38,37 +39,69 @@ export function ReturnLoanDialog({
 	isSubmitting = false,
 }: ReturnLoanDialogProps) {
 	const maxOutstanding = loan?.outstanding_quantity ?? 1;
+	const loanId = loan?.id;
 
-	const [quantity, setQuantity] = React.useState(1);
+	const [quantityInput, setQuantityInput] = React.useState("1");
 	const [notes, setNotes] = React.useState("");
 	const [referenceNumber, setReferenceNumber] = React.useState("");
 	const [validationError, setValidationError] = React.useState<string | null>(
 		null,
 	);
 
-	// Reset form setiap kali dialog dibuka dengan pinjaman baru
+	// Reset form hanya saat dialog dibuka atau pinjaman (id) berganti, bukan saat refresh background
 	React.useEffect(() => {
-		if (open && loan) {
-			setQuantity(1);
+		if (open && loanId) {
+			setQuantityInput("1");
 			setNotes("");
 			setReferenceNumber("");
 			setValidationError(null);
 		}
-	}, [open, loan]);
+	}, [open, loanId]);
 
 	if (!loan) return null;
 
-	const remainingAfterReturn = Math.max(0, maxOutstanding - quantity);
-	const isFullReturn = remainingAfterReturn === 0;
+	const parsedQty = Number.parseInt(quantityInput, 10);
+	const numericQuantity = Number.isNaN(parsedQty) ? 0 : parsedQty;
+	const clampedPreviewQty = Math.max(
+		0,
+		Math.min(maxOutstanding, numericQuantity),
+	);
+	const remainingAfterReturn = Math.max(0, maxOutstanding - clampedPreviewQty);
+	const isFullReturn = clampedPreviewQty > 0 && remainingAfterReturn === 0;
+	const itemUnitBadge = loan.item?.unit || "Unit";
+	const itemUnit = loan.item?.unit || "unit";
 
-	function handleQuantityChange(nextQty: number) {
+	function setSteppedQuantity(nextQty: number) {
 		const clamped = Math.max(1, Math.min(maxOutstanding, nextQty));
-		setQuantity(clamped);
+		setQuantityInput(String(clamped));
 		setValidationError(null);
 	}
 
+	function handleInputChange(rawValue: string) {
+		// Izinkan kosong sementara agar pengguna mudah menghapus digit lalu mengetik angka baru
+		if (rawValue === "") {
+			setQuantityInput("");
+			setValidationError(null);
+			return;
+		}
+		if (!/^\d+$/.test(rawValue)) return;
+		const parsed = Number.parseInt(rawValue, 10);
+		if (parsed > maxOutstanding) {
+			setQuantityInput(String(maxOutstanding));
+		} else {
+			setQuantityInput(rawValue);
+		}
+		setValidationError(null);
+	}
+
+	function handleInputBlur() {
+		if (quantityInput === "" || Number.parseInt(quantityInput, 10) < 1) {
+			setQuantityInput("1");
+		}
+	}
+
 	function handleSetAll() {
-		setQuantity(maxOutstanding);
+		setQuantityInput(String(maxOutstanding));
 		setValidationError(null);
 	}
 
@@ -76,9 +109,12 @@ export function ReturnLoanDialog({
 		e.preventDefault();
 		setValidationError(null);
 
+		const submittedQty =
+			quantityInput.trim() === "" ? Number.NaN : Number(quantityInput);
+
 		const schema = createReturnLoanSchema({ maxOutstanding });
 		const result = schema.safeParse({
-			quantity,
+			quantity: submittedQty,
 			notes,
 			reference_number: referenceNumber,
 		});
@@ -105,33 +141,44 @@ export function ReturnLoanDialog({
 	const itemSku = loan.item_sku || loan.item?.sku || "SKU-AST";
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-md rounded-2xl p-5 sm:p-6 bg-white shadow-xl">
+		<Dialog open={open} onOpenChange={onOpenChange} dismissible={!isSubmitting}>
+			<DialogContent
+				onClose={() => !isSubmitting && onOpenChange(false)}
+				className="max-w-md rounded-2xl p-5 sm:p-6 bg-white shadow-xl"
+			>
 				<DialogHeader className="space-y-1.5 text-left">
 					<div className="flex items-center justify-between gap-2">
-						<span className="font-mono text-xs font-semibold text-slate-500 uppercase tracking-wider">
+						<span className="font-mono text-xs font-semibold text-slate-600 uppercase tracking-wider">
 							{itemSku}
 						</span>
 						<Badge
 							variant="outline"
-							className="border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold"
+							className="border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold"
 						>
-							Sisa: {maxOutstanding} Unit
+							Sisa: {maxOutstanding} {itemUnitBadge}
 						</Badge>
 					</div>
 
 					<DialogTitle className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
 						Kembalikan {itemName}
 					</DialogTitle>
+					<DialogDescription className="sr-only">
+						Formulir pengembalian aset {itemName} maksimal {maxOutstanding}{" "}
+						{itemUnit}.
+					</DialogDescription>
 				</DialogHeader>
 
-				<form onSubmit={handleSubmit} className="space-y-4 mt-2">
+				<form onSubmit={handleSubmit} className="space-y-4 mt-2" noValidate>
 					{validationError && (
 						<div
+							role="alert"
 							data-testid="return-loan-error"
-							className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 flex items-start gap-2.5 text-xs text-rose-700"
+							className="rounded-xl border border-rose-200 bg-rose-50/90 p-3 flex items-start gap-2.5 text-xs text-rose-800"
 						>
-							<AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+							<AlertCircle
+								className="h-4 w-4 text-rose-600 shrink-0 mt-0.5"
+								aria-hidden="true"
+							/>
 							<div className="leading-relaxed flex-1">{validationError}</div>
 						</div>
 					)}
@@ -142,8 +189,8 @@ export function ReturnLoanDialog({
 							className="text-xs font-semibold text-slate-700 flex items-center justify-between"
 						>
 							<span>Jumlah Pengembalian</span>
-							<span className="text-[11px] font-normal text-slate-500">
-								Maks. {maxOutstanding} unit
+							<span className="text-xs font-normal text-slate-600">
+								Maks. {maxOutstanding} {itemUnit}
 							</span>
 						</label>
 
@@ -152,36 +199,40 @@ export function ReturnLoanDialog({
 								<Button
 									type="button"
 									variant="ghost"
-									size="icon"
-									onClick={() => handleQuantityChange(quantity - 1)}
-									disabled={quantity <= 1 || isSubmitting}
-									className="h-11 w-11 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-30 active:scale-95"
+									size="icon-touch"
+									onClick={() => setSteppedQuantity(numericQuantity - 1)}
+									disabled={numericQuantity <= 1 || isSubmitting}
+									className="rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-30 active:scale-95"
 									aria-label="Kurangi jumlah pengembalian"
 								>
-									<Minus className="h-4 w-4" />
+									<Minus className="h-4 w-4" aria-hidden="true" />
 								</Button>
 
 								<Input
 									id="quantity-input"
-									type="number"
+									type="text"
+									inputMode="numeric"
+									pattern="[0-9]*"
 									min={1}
 									max={maxOutstanding}
-									value={quantity}
-									onChange={(e) => handleQuantityChange(Number(e.target.value))}
+									value={quantityInput}
+									onChange={(e) => handleInputChange(e.target.value)}
+									onBlur={handleInputBlur}
 									disabled={isSubmitting}
+									aria-invalid={Boolean(validationError) || undefined}
 									className="h-11 flex-1 border-0 bg-transparent text-center font-bold text-base text-slate-900 focus-visible:ring-0 shadow-none"
 								/>
 
 								<Button
 									type="button"
 									variant="ghost"
-									size="icon"
-									onClick={() => handleQuantityChange(quantity + 1)}
-									disabled={quantity >= maxOutstanding || isSubmitting}
-									className="h-11 w-11 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-30 active:scale-95"
+									size="icon-touch"
+									onClick={() => setSteppedQuantity(numericQuantity + 1)}
+									disabled={numericQuantity >= maxOutstanding || isSubmitting}
+									className="rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-30 active:scale-95"
 									aria-label="Tambah jumlah pengembalian"
 								>
-									<Plus className="h-4 w-4" />
+									<Plus className="h-4 w-4" aria-hidden="true" />
 								</Button>
 							</div>
 
@@ -189,9 +240,10 @@ export function ReturnLoanDialog({
 								<Button
 									type="button"
 									variant="outline"
+									size="touch"
 									onClick={handleSetAll}
-									disabled={quantity === maxOutstanding || isSubmitting}
-									className="h-13 px-3 rounded-xl border-slate-200 text-xs font-semibold text-[#004785] hover:bg-blue-50/60 hover:border-blue-200 shrink-0"
+									disabled={numericQuantity === maxOutstanding || isSubmitting}
+									className="px-3 rounded-xl border-slate-200 text-xs font-semibold text-primary hover:bg-primary-50 hover:border-blue-200 shrink-0"
 								>
 									Semua ({maxOutstanding})
 								</Button>
@@ -202,24 +254,26 @@ export function ReturnLoanDialog({
 					<div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs space-y-1.5">
 						<div className="flex items-center justify-between text-slate-600">
 							<span>Sisa pinjaman saat ini:</span>
-							<span className="font-semibold">{maxOutstanding} unit</span>
+							<span className="font-semibold">
+								{maxOutstanding} {itemUnit}
+							</span>
 						</div>
 						<div className="flex items-center justify-between text-slate-600">
 							<span>Akan dikembalikan:</span>
-							<span className="font-semibold text-[#004785]">
-								{quantity} unit
+							<span className="font-semibold text-primary">
+								{clampedPreviewQty} {itemUnit}
 							</span>
 						</div>
 						<div className="pt-1.5 border-t border-slate-200/60 flex items-center justify-between font-bold">
 							<span className="text-slate-700">Sisa setelah pengembalian:</span>
 							{isFullReturn ? (
 								<span className="text-emerald-700 flex items-center gap-1">
-									<CheckCircle2 className="h-3.5 w-3.5" />
-									LUNAS (0 unit)
+									<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+									LUNAS (0 {itemUnit})
 								</span>
 							) : (
-								<span className="text-amber-700">
-									{remainingAfterReturn} unit
+								<span className="text-amber-800">
+									{remainingAfterReturn} {itemUnit}
 								</span>
 							)}
 						</div>
@@ -241,7 +295,7 @@ export function ReturnLoanDialog({
 							}
 							disabled={isSubmitting}
 							rows={2}
-							className="rounded-xl border-slate-200 text-xs focus-visible:ring-[#004785]"
+							className="rounded-xl border-slate-200"
 						/>
 					</div>
 
@@ -258,35 +312,42 @@ export function ReturnLoanDialog({
 							value={referenceNumber}
 							onChange={(e) => setReferenceNumber(e.target.value)}
 							disabled={isSubmitting}
-							className="h-9 rounded-xl border-slate-200 text-xs focus-visible:ring-[#004785]"
+							className="rounded-xl border-slate-200"
 						/>
 					</div>
 
-					<DialogFooter className="pt-2 flex flex-row items-center justify-end gap-2">
+					<DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
 						<Button
 							type="button"
 							variant="outline"
+							size="touch"
 							onClick={() => onOpenChange(false)}
 							disabled={isSubmitting}
-							className="rounded-xl h-10 px-4 text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-100"
+							className="w-full sm:w-auto rounded-xl px-4 text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-100"
 						>
 							Batal
 						</Button>
 
 						<Button
 							type="submit"
-							disabled={isSubmitting}
-							className="rounded-xl h-10 px-5 text-xs font-bold bg-[#004785] hover:bg-[#00386b] text-white shadow-xs active:scale-95 transition-all"
+							size="touch"
+							disabled={isSubmitting || clampedPreviewQty < 1}
+							className="w-full sm:w-auto rounded-xl px-5 text-xs font-bold bg-primary hover:bg-primary-dark text-white shadow-xs active:scale-95 transition-all"
 						>
 							{isSubmitting ? (
 								<div className="flex items-center gap-2">
-									<RotateCcw className="h-3.5 w-3.5 animate-spin" />
+									<RotateCcw
+										className="h-3.5 w-3.5 animate-spin"
+										aria-hidden="true"
+									/>
 									<span>Memproses...</span>
 								</div>
 							) : (
 								<div className="flex items-center gap-1.5">
-									<RotateCcw className="h-3.5 w-3.5" />
-									<span>Kembalikan {quantity} Unit</span>
+									<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+									<span>
+										Kembalikan {clampedPreviewQty} {itemUnit}
+									</span>
 								</div>
 							)}
 						</Button>
