@@ -1,0 +1,83 @@
+# GitLab CI/CD Pipeline — Inventory Management System Frontend (PWA)
+# Replaces GitLab Auto DevOps with deterministic, Docker-in-Docker-free
+# quality gates matching .github/workflows/frontend-ci.yml.
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|master|staging|develop)$/ && $CI_OPEN_MERGE_REQUESTS == null'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+default:
+  interruptible: true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+stages:
+  - verify
+  - e2e
+
+variables:
+  NODE_IMAGE: "node:22-alpine"
+  PLAYWRIGHT_IMAGE: "node:22-bookworm-slim"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+  PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright"
+  CI: "true"
+
+.npm_cache:
+  cache:
+    - key:
+        files:
+          - package-lock.json
+      paths:
+        - .npm/
+      policy: pull-push
+
+verify:
+  stage: verify
+  image: $NODE_IMAGE
+  extends: .npm_cache
+  script:
+    - npm ci --prefer-offline
+    - npm run audit:prod
+    - npm run ci
+  artifacts:
+    name: "inventory-pwa-dist-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/
+    expire_in: 1 day
+
+e2e:
+  stage: e2e
+  image: $PLAYWRIGHT_IMAGE
+  needs:
+    - job: verify
+      artifacts: true
+  cache:
+    - key:
+        files:
+          - package-lock.json
+      paths:
+        - .npm/
+      policy: pull
+    - key:
+        prefix: playwright-chromium
+        files:
+          - package-lock.json
+      paths:
+        - .playwright/
+      policy: pull-push
+  script:
+    - npm ci --prefer-offline
+    - npx playwright install --with-deps chromium
+    - npm run test:e2e
+  artifacts:
+    name: "inventory-playwright-artifacts-$CI_COMMIT_SHORT_SHA"
+    when: on_failure
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 7 days
