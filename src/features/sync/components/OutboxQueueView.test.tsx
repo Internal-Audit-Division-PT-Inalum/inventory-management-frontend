@@ -61,7 +61,7 @@ describe("OutboxQueueView Component & Actions Suite", () => {
 			() => {
 				expect(
 					screen.getByRole("heading", {
-						name: /Antrean Transaksi \(Outbox\)/i,
+						name: /Antrean Transaksi/i,
 					}),
 				).toBeDefined();
 				expect(screen.getByText(/Antrean Offline Kosong/i)).toBeDefined();
@@ -333,7 +333,7 @@ describe("OutboxQueueView Component & Actions Suite", () => {
 		expect(
 			screen.getAllByText(/Baterai AA Alkaline/i).length,
 		).toBeGreaterThanOrEqual(2);
-		expect(screen.getByText(/Rollback Stok Otomatis/i)).toBeDefined();
+		expect(screen.getByText(/Pemulihan Stok Otomatis/i)).toBeDefined();
 
 		// 2. Klik Batal terlebih dahulu -> dialog tertutup tanpa menghapus
 		await user.click(screen.getByRole("button", { name: "Batal" }));
@@ -358,7 +358,7 @@ describe("OutboxQueueView Component & Actions Suite", () => {
 		await waitFor(() => {
 			expect(
 				screen.getByText(
-					/Transaksi dibatalkan dan perubahan stok lokal berhasil di-rollback/i,
+					/Transaksi dibatalkan dan perkiraan stok lokal berhasil dikembalikan otomatis/i,
 				),
 			).toBeDefined();
 		});

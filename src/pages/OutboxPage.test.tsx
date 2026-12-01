@@ -26,7 +26,7 @@ describe("OutboxPage Integration Tests (Task P5.9)", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getByRole("heading", { name: /Antrean Transaksi \(Outbox\)/i }),
+				screen.getByRole("heading", { name: /Antrean Transaksi/i }),
 			).toBeDefined();
 			const tabAll = screen.getByTestId("tab-all");
 			expect(tabAll.getAttribute("aria-selected")).toBe("true");

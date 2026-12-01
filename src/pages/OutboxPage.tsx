@@ -20,7 +20,7 @@ export function OutboxPage() {
 			: "all";
 
 	return (
-		<div className="flex flex-col gap-4 pb-6">
+		<div className="flex flex-col gap-4">
 			<OutboxQueueView initialTab={initialTab} />
 		</div>
 	);
