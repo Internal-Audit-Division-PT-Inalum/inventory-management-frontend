@@ -99,6 +99,9 @@ export default defineConfig(({ mode }) => {
 					globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
 					navigateFallback: "/index.html",
 					cleanupOutdatedCaches: true,
+					// Klaim tab aktif segera saat Service Worker pertama kali terpasang agar
+					// navigasi & aset offline langsung terlindungi sejak kunjungan perdana
+					clientsClaim: true,
 					// PENTING: Tanpa runtimeCaching untuk /api/*
 					// Pengelolaan cache data bisnis ditangani penuh secara deterministik oleh Dexie IndexedDB
 				},
