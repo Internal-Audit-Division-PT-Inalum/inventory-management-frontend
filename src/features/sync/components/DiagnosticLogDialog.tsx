@@ -97,32 +97,35 @@ export function DiagnosticLogDialog({
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
+				onClose={() => onOpenChange(false)}
 				className="max-w-2xl max-h-[92vh] flex flex-col p-0 gap-0 overflow-hidden sm:rounded-2xl"
 				data-testid="diagnostic-log-dialog"
 			>
 				{/* Dialog Header */}
-				<DialogHeader className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/80">
+				<DialogHeader className="p-4 sm:p-5 pr-12 border-b border-slate-100 bg-slate-50/80 mb-0">
 					<div className="flex items-center justify-between gap-3">
 						<div className="flex items-center gap-2.5">
 							<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs">
-								<Terminal className="h-4 w-4 text-emerald-400" />
+								<Terminal
+									className="h-4 w-4 text-emerald-400"
+									aria-hidden="true"
+								/>
 							</div>
 							<div>
-								<div className="flex items-center gap-2">
+								<div className="flex items-center gap-2 flex-wrap">
 									<DialogTitle className="text-base font-bold text-slate-900">
 										Log Diagnostik Sistem
 									</DialogTitle>
 									<Badge
 										variant="outline"
-										className="text-[10px] font-mono font-semibold px-2 py-0.5 bg-white border-slate-200 text-slate-700"
+										className="text-[11px] font-mono font-semibold px-2 py-0.5 bg-white border-slate-200 text-slate-700"
 										data-testid="log-counter-badge"
 									>
 										{totalCount} / {DEFAULT_DIAGNOSTIC_LOG_CAP} Entri
 									</Badge>
 								</div>
-								<DialogDescription className="text-xs text-slate-500 mt-0.5">
-									Audit trail aktivitas offline engine & riwayat sinkronisasi
-									katalog
+								<DialogDescription className="text-xs text-slate-600 mt-0.5">
+									Riwayat aktivitas sinkronisasi offline &amp; dukungan IT
 								</DialogDescription>
 							</div>
 						</div>
@@ -131,14 +134,15 @@ export function DiagnosticLogDialog({
 							<Button
 								type="button"
 								variant="ghost"
-								size="sm"
+								size="icon-touch"
 								onClick={refreshLogs}
 								disabled={isLoading}
 								aria-label="Segarkan Log"
-								className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900"
+								className="text-slate-600 hover:text-slate-900"
 							>
 								<RefreshCw
-									className={cn("h-3.5 w-3.5", isLoading && "animate-spin")}
+									aria-hidden="true"
+									className={cn("h-4 w-4", isLoading && "animate-spin")}
 								/>
 							</Button>
 						</div>
@@ -148,22 +152,27 @@ export function DiagnosticLogDialog({
 					<div className="mt-3.5 flex flex-col sm:flex-row gap-2 pt-1">
 						{/* Search Input */}
 						<div className="relative flex-1">
-							<Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+							<Search
+								className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none"
+								aria-hidden="true"
+							/>
 							<Input
 								type="text"
-								placeholder="Cari pesan atau payload log..."
+								aria-label="Cari pesan atau detail log diagnostik"
+								placeholder="Cari pesan atau detail log..."
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
-								className="h-8 pl-8 pr-7 text-xs bg-white rounded-lg border-slate-200"
+								className="min-h-[40px] pl-9 pr-10 bg-white rounded-lg border-slate-200"
 								data-testid="diagnostic-search-input"
 							/>
 							{searchQuery && (
 								<button
 									type="button"
+									aria-label="Bersihkan pencarian log"
 									onClick={() => setSearchQuery("")}
-									className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+									className="absolute right-1 top-1/2 -translate-y-1/2 flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 								>
-									<X className="h-3 w-3" />
+									<X className="h-3.5 w-3.5" aria-hidden="true" />
 								</button>
 							)}
 						</div>
@@ -171,9 +180,10 @@ export function DiagnosticLogDialog({
 						{/* Category Filter Select */}
 						{availableCategories.length > 0 && (
 							<select
+								aria-label="Filter kategori log"
 								value={categoryFilter}
 								onChange={(e) => setCategoryFilter(e.target.value)}
-								className="h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 outline-none focus:ring-1 focus:ring-blue-500"
+								className="min-h-[40px] px-3 text-base sm:text-xs bg-white border border-slate-200 rounded-lg text-slate-800 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
 								data-testid="diagnostic-category-filter"
 							>
 								<option value="all">Semua Kategori</option>
@@ -190,12 +200,13 @@ export function DiagnosticLogDialog({
 					<div className="flex items-center gap-1.5 mt-2 overflow-x-auto text-xs pb-0.5">
 						<button
 							type="button"
+							aria-pressed={levelFilter === "all"}
 							onClick={() => setLevelFilter("all")}
 							className={cn(
-								"px-2.5 py-1 rounded-md font-medium text-[11px] transition-all whitespace-nowrap",
+								"min-h-[36px] px-3 py-1 rounded-lg font-medium text-xs transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 								levelFilter === "all"
 									? "bg-slate-900 text-white shadow-2xs"
-									: "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100",
+									: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100",
 							)}
 							data-testid="filter-level-all"
 						>
@@ -203,54 +214,60 @@ export function DiagnosticLogDialog({
 						</button>
 						<button
 							type="button"
+							aria-pressed={levelFilter === "error"}
 							onClick={() => setLevelFilter("error")}
 							className={cn(
-								"px-2.5 py-1 rounded-md font-medium text-[11px] transition-all flex items-center gap-1 whitespace-nowrap",
+								"min-h-[36px] px-3 py-1 rounded-lg font-medium text-xs transition-all flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600",
 								levelFilter === "error"
 									? "bg-red-600 text-white shadow-2xs"
 									: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
 							)}
 							data-testid="filter-level-error"
 						>
-							<AlertCircle className="h-3 w-3" />
+							<AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
 							<span>Error ({stats.errorCount})</span>
 						</button>
 						<button
 							type="button"
+							aria-pressed={levelFilter === "warn"}
 							onClick={() => setLevelFilter("warn")}
 							className={cn(
-								"px-2.5 py-1 rounded-md font-medium text-[11px] transition-all flex items-center gap-1 whitespace-nowrap",
+								"min-h-[36px] px-3 py-1 rounded-lg font-medium text-xs transition-all flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600",
 								levelFilter === "warn"
-									? "bg-amber-600 text-white shadow-2xs"
-									: "bg-white text-amber-800 border border-amber-200 hover:bg-amber-50",
+									? "bg-amber-700 text-white shadow-2xs"
+									: "bg-white text-amber-900 border border-amber-200 hover:bg-amber-50",
 							)}
 							data-testid="filter-level-warn"
 						>
-							<AlertTriangle className="h-3 w-3" />
+							<AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
 							<span>Warning ({stats.warnCount})</span>
 						</button>
 						<button
 							type="button"
+							aria-pressed={levelFilter === "info"}
 							onClick={() => setLevelFilter("info")}
 							className={cn(
-								"px-2.5 py-1 rounded-md font-medium text-[11px] transition-all flex items-center gap-1 whitespace-nowrap",
+								"min-h-[36px] px-3 py-1 rounded-lg font-medium text-xs transition-all flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 								levelFilter === "info"
-									? "bg-blue-600 text-white shadow-2xs"
-									: "bg-white text-blue-800 border border-blue-200 hover:bg-blue-50",
+									? "bg-primary text-white shadow-2xs"
+									: "bg-white text-primary border border-blue-200 hover:bg-primary-50",
 							)}
 							data-testid="filter-level-info"
 						>
-							<Info className="h-3 w-3" />
+							<Info className="h-3.5 w-3.5" aria-hidden="true" />
 							<span>Info ({stats.infoCount})</span>
 						</button>
 					</div>
 				</DialogHeader>
 
 				{/* Log Content Area (Terminal/Console View) */}
-				<div className="flex-1 overflow-y-auto p-4 bg-slate-950 font-mono text-[11px] text-slate-200 space-y-2 max-h-[420px] select-text">
+				<div className="flex-1 overflow-y-auto p-4 bg-slate-950 font-mono text-xs text-slate-200 space-y-2 max-h-[420px] select-text">
 					{filteredLogs.length === 0 ? (
-						<div className="py-12 text-center text-slate-500">
-							<Terminal className="h-8 w-8 mx-auto mb-2 opacity-40" />
+						<div className="py-12 text-center text-slate-400">
+							<Terminal
+								className="h-8 w-8 mx-auto mb-2 opacity-60"
+								aria-hidden="true"
+							/>
 							<p className="font-sans font-medium text-xs">
 								{searchQuery ||
 								levelFilter !== "all" ||

@@ -16,18 +16,20 @@ export interface IosQueueWarningBannerProps {
 	className?: string;
 	forceShow?: boolean;
 	onSyncNow?: () => void;
+	isOffline?: boolean;
+	isSyncing?: boolean;
 	overrideAgingInfo?: OutboxAgingInfo;
 }
 
 /**
- * Banner peringatan penuaan antrean outbox dan risiko penghapusan penyimpanan otomatis Safari iOS
- * (WebKit 7-day storage eviction policy).
- * Mendorong pengguna iPhone memasang PWA ke Layar Utama atau segera melakukan sinkronisasi online.
+ * Banner peringatan penuaan antrean offline dan risiko pembersihan penyimpanan Safari iOS.
  */
 export function IosQueueWarningBanner({
 	className,
 	forceShow = false,
 	onSyncNow,
+	isOffline = false,
+	isSyncing = false,
 	overrideAgingInfo,
 }: IosQueueWarningBannerProps) {
 	const {
@@ -66,73 +68,74 @@ export function IosQueueWarningBanner({
 					className,
 				)}
 			>
-				{/* Tombol Tutup Banner */}
 				<button
 					type="button"
 					onClick={dismissWarning}
 					data-testid="dismiss-ios-warning-button"
 					aria-label="Tutup peringatan"
-					className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-black/5 hover:text-slate-700 active:scale-95 transition-all"
+					className="absolute top-1.5 right-1.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-slate-600 hover:bg-black/5 hover:text-slate-900 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
-					<X className="h-4 w-4" />
+					<X className="h-4 w-4" aria-hidden="true" />
 				</button>
 
-				<div className="flex items-start gap-3 pr-6">
+				<div className="flex items-start gap-3 pr-9">
 					<div
 						className={cn(
 							"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs",
-							isDanger ? "bg-red-600 text-white" : "bg-amber-500 text-white",
+							isDanger ? "bg-red-700 text-white" : "bg-amber-700 text-white",
 						)}
 					>
 						{agingInfo.isIosBrowser ? (
-							<Smartphone className="h-5 w-5" />
+							<Smartphone className="h-5 w-5" aria-hidden="true" />
 						) : (
-							<AlertTriangle className="h-5 w-5" />
+							<AlertTriangle className="h-5 w-5" aria-hidden="true" />
 						)}
 					</div>
 
 					<div className="min-w-0 flex-1">
 						<div className="flex items-center gap-2 flex-wrap">
-							<h4 className="text-xs font-bold leading-tight tracking-tight">
+							<p className="text-xs font-bold leading-tight tracking-tight">
 								{isDanger
 									? "Perhatian Kritis: Risiko Data Safari iOS"
 									: agingInfo.isIosBrowser
 										? "Tips Pengguna iPhone (Amankan Transaksi)"
 										: "Peringatan Antrean Offline Tertunda"}
-							</h4>
+							</p>
 							{agingInfo.oldestAgeDays > 0 ? (
 								<Badge
 									variant={isDanger ? "destructive" : "warning"}
-									className="text-[9px] px-1.5 py-0 font-bold"
+									className="text-[11px] px-2 py-0.5 font-bold"
 								>
 									{agingInfo.oldestAgeDays} Hari Lalu
 								</Badge>
 							) : agingInfo.oldestAgeHours > 0 ? (
 								<Badge
 									variant={isDanger ? "destructive" : "warning"}
-									className="text-[9px] px-1.5 py-0 font-bold"
+									className="text-[11px] px-2 py-0.5 font-bold"
 								>
 									{agingInfo.oldestAgeHours} Jam Lalu
 								</Badge>
 							) : null}
 						</div>
 
-						<p className="text-[11px] leading-relaxed mt-1 text-slate-800">
+						<p className="text-xs leading-relaxed mt-1 text-slate-800">
 							{agingInfo.message}
 						</p>
 
-						{/* Baris Tombol Aksi */}
 						<div className="flex items-center gap-2 mt-2.5 flex-wrap">
 							{agingInfo.shouldInstallToHomeScreen && (
 								<Button
 									type="button"
-									size="sm"
+									size="touch"
 									variant="default"
 									onClick={openGuideModal}
 									data-testid="open-ios-guide-button"
-									className="h-7 px-2.5 text-[11px] font-semibold bg-[#004785] hover:bg-[#00386b] rounded-lg shadow-2xs"
+									className="min-h-[40px] px-3 py-1.5 text-xs font-semibold bg-primary hover:bg-primary-dark rounded-xl shadow-2xs"
 								>
-									<ExternalLink className="h-3 w-3 mr-1" />
+									<ExternalLink
+										className="h-3.5 w-3.5 mr-1"
+										aria-hidden="true"
+									/>
 									<span>Pasang ke Layar Utama</span>
 								</Button>
 							)}
@@ -140,14 +143,27 @@ export function IosQueueWarningBanner({
 							{onSyncNow && (
 								<Button
 									type="button"
-									size="sm"
+									size="touch"
 									variant="outline"
+									disabled={isOffline || isSyncing}
 									onClick={onSyncNow}
 									data-testid="warning-sync-now-button"
-									className="h-7 px-2.5 text-[11px] font-semibold border-slate-300 text-slate-800 hover:bg-white rounded-lg shadow-2xs"
+									className="min-h-[40px] px-3 py-1.5 text-xs font-semibold border-slate-300 text-slate-800 hover:bg-white rounded-xl shadow-2xs"
 								>
-									<RefreshCw className="h-3 w-3 mr-1" />
-									<span>Sinkronkan Sekarang</span>
+									<RefreshCw
+										aria-hidden="true"
+										className={cn(
+											"h-3.5 w-3.5 mr-1",
+											isSyncing && "animate-spin",
+										)}
+									/>
+									<span>
+										{isOffline
+											? "Menunggu Koneksi"
+											: isSyncing
+												? "Menyinkronkan..."
+												: "Sinkronkan Sekarang"}
+									</span>
 								</Button>
 							)}
 						</div>
@@ -155,7 +171,6 @@ export function IosQueueWarningBanner({
 				</div>
 			</div>
 
-			{/* Modal Dialog Panduan iOS */}
 			<IosInstallGuideModal
 				open={isGuideModalOpen}
 				onOpenChange={(open) => {
