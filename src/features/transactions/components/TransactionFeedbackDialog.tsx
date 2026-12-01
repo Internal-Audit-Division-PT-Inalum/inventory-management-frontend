@@ -147,22 +147,25 @@ export function TransactionFeedbackDialog({
 				)}
 
 				<div className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 my-2 text-left flex flex-col gap-2.5">
-					<div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+					<div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between gap-2">
 						<span>Ringkasan Transaksi</span>
-						<span className="font-mono text-[10px] text-slate-400">
+						<span className="font-mono text-[11px] text-slate-600">
 							{formatWib(timestamp)}
 						</span>
 					</div>
 
 					<div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
 						<div className="flex items-center gap-2 min-w-0">
-							<Package className="h-4 w-4 text-[#004785] shrink-0" />
+							<Package
+								className="h-4 w-4 text-primary shrink-0"
+								aria-hidden="true"
+							/>
 							<div className="min-w-0">
-								<div className="text-xs font-bold text-slate-800 truncate">
+								<div className="text-xs font-bold text-slate-900 truncate">
 									{item?.name || "Barang Inventaris"}
 								</div>
 								{item?.sku && (
-									<div className="text-[10px] font-mono text-slate-500">
+									<div className="text-[11px] font-mono text-slate-600">
 										SKU: {item.sku}
 									</div>
 								)}
@@ -173,39 +176,47 @@ export function TransactionFeedbackDialog({
 							<div className="text-xs font-extrabold text-slate-900">
 								{outbox.quantity} {item?.unit || "unit"}
 							</div>
-							<div className="text-[10px] font-semibold text-[#004785]">
+							<div className="text-[11px] font-semibold text-primary">
 								{feedback.actionLabel}
 							</div>
 						</div>
 					</div>
 
 					{(outbox.referenceNumber || outbox.notes) && (
-						<div className="flex flex-col gap-1 text-[11px] text-slate-600">
+						<div className="flex flex-col gap-1 text-xs text-slate-700">
 							{outbox.referenceNumber && (
-								<div className="flex items-center gap-1 font-mono text-[#004785] text-[10px]">
-									<FileText className="h-3 w-3" />
+								<div className="flex items-center gap-1 font-mono text-primary text-[11px]">
+									<FileText className="h-3 w-3" aria-hidden="true" />
 									<span>Ref: {outbox.referenceNumber}</span>
 								</div>
 							)}
 							{outbox.notes && (
-								<p className="italic text-slate-500">"{outbox.notes}"</p>
+								<p className="italic text-slate-600">"{outbox.notes}"</p>
 							)}
 						</div>
 					)}
 
-					<div className="flex items-center justify-between pt-1 text-[10px] text-slate-400 border-t border-slate-200/60">
-						<span className="font-mono truncate max-w-[200px]">
+					<div className="flex items-center justify-between gap-2 pt-1 text-[11px] text-slate-600 border-t border-slate-200/60">
+						<span
+							className="font-mono truncate max-w-[180px]"
+							title={outbox.clientUuid}
+						>
 							ID: {outbox.clientUuid}
 						</span>
 						<button
 							type="button"
 							onClick={handleCopyUuid}
-							aria-label="Salin Client UUID"
-							className="inline-flex items-center gap-1 text-[#004785] hover:underline"
+							aria-label={
+								copiedUuid ? "ID transaksi tersalin" : "Salin ID transaksi"
+							}
+							className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
-							<Copy className="h-3 w-3" />
+							<Copy className="h-3.5 w-3.5" aria-hidden="true" />
 							<span>{copiedUuid ? "Tersalin" : "Salin ID"}</span>
 						</button>
+						<span className="sr-only" aria-live="polite">
+							{copiedUuid ? "ID transaksi disalin ke papan klip" : ""}
+						</span>
 					</div>
 				</div>
 
@@ -215,10 +226,10 @@ export function TransactionFeedbackDialog({
 							type="button"
 							data-testid="btn-view-outbox"
 							onClick={handleViewOutbox}
-							className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 active:scale-98 transition-all touch-target"
+							className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 active:scale-[0.98] transition-all touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
 						>
-							<span>Lihat Antrean Outbox</span>
-							<ArrowRight className="h-3.5 w-3.5" />
+							<span>Lihat Antrean Transaksi</span>
+							<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
 						</button>
 					)}
 
@@ -226,7 +237,7 @@ export function TransactionFeedbackDialog({
 						type="button"
 						data-testid="btn-close-feedback"
 						onClick={() => onOpenChange(false)}
-						className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#004785] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#00386b] active:scale-98 transition-all touch-target"
+						className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-primary-dark active:scale-[0.98] transition-all touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
 						<span>Selesai</span>
 					</button>

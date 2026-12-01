@@ -20,31 +20,57 @@ export function TransactionFeedbackBanner({
 	className,
 	autoDismissMs = 5000,
 }: TransactionFeedbackBannerProps) {
+	const feedback: TransactionFeedbackDetails | null = result
+		? formatTransactionFeedback(result)
+		: null;
+
+	// Jangan auto-dismiss error/rejected/auth_required agar auditor punya waktu membaca & bertindak (WCAG 2.2.1)
+	const shouldAutoDismiss =
+		feedback !== null &&
+		(feedback.kind === "synced" || feedback.kind === "recorded_pending");
+
 	React.useEffect(() => {
-		if (!result || !onDismiss || autoDismissMs <= 0) return;
+		if (!shouldAutoDismiss || !onDismiss || autoDismissMs <= 0) return;
 
 		const timer = setTimeout(() => {
 			onDismiss();
 		}, autoDismissMs);
 
 		return () => clearTimeout(timer);
-	}, [result, onDismiss, autoDismissMs]);
+	}, [shouldAutoDismiss, onDismiss, autoDismissMs]);
 
-	if (!result) return null;
-
-	const feedback: TransactionFeedbackDetails =
-		formatTransactionFeedback(result);
+	if (!feedback) return null;
 
 	const renderIcon = () => {
 		switch (feedback.kind) {
 			case "synced":
-				return <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />;
+				return (
+					<CheckCircle2
+						className="h-4 w-4 text-emerald-700 shrink-0"
+						aria-hidden="true"
+					/>
+				);
 			case "recorded_pending":
-				return <Clock className="h-4 w-4 text-amber-600 shrink-0" />;
+				return (
+					<Clock
+						className="h-4 w-4 text-amber-700 shrink-0"
+						aria-hidden="true"
+					/>
+				);
 			case "auth_required":
-				return <KeyRound className="h-4 w-4 text-blue-600 shrink-0" />;
+				return (
+					<KeyRound
+						className="h-4 w-4 text-primary shrink-0"
+						aria-hidden="true"
+					/>
+				);
 			default:
-				return <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />;
+				return (
+					<AlertTriangle
+						className="h-4 w-4 text-rose-700 shrink-0"
+						aria-hidden="true"
+					/>
+				);
 		}
 	};
 
@@ -66,7 +92,7 @@ export function TransactionFeedbackBanner({
 						<span
 							data-testid="feedback-badge"
 							className={cn(
-								"inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-bold tracking-wide uppercase",
+								"inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase",
 								feedback.colorScheme.badgeBg,
 								feedback.colorScheme.badgeText,
 							)}
@@ -93,9 +119,9 @@ export function TransactionFeedbackBanner({
 					type="button"
 					onClick={onDismiss}
 					aria-label="Tutup notifikasi"
-					className="rounded-lg p-1 text-slate-500 hover:bg-black/5 hover:text-slate-800 transition-all shrink-0 -mr-1 -mt-1 touch-target"
+					className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-600 hover:bg-black/5 hover:text-slate-900 transition-all shrink-0 -mr-2 -mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
-					<X className="h-4 w-4" />
+					<X className="h-4 w-4" aria-hidden="true" />
 				</button>
 			)}
 		</div>
