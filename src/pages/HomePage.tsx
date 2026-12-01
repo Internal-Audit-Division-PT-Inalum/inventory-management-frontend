@@ -1,18 +1,11 @@
-import { KeyRound, LogOut, User } from "lucide-react";
+import { AlertTriangle, BarChart3, ChevronRight, Package } from "lucide-react";
 import * as React from "react";
-import { Link } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
-import { LogoutConfirmDialog } from "@/features/auth/components/LogoutConfirmDialog";
-import { useLogout } from "@/features/auth/hooks/useLogout";
-import {
-	selectCurrentEmployee,
-	useAuthStore,
-} from "@/features/auth/store/authStore";
 import {
 	type CatalogStockFilter,
 	CatalogView,
 } from "@/features/catalog/components/CatalogView";
 import { useCatalogSync } from "@/features/catalog/hooks/useCatalogSync";
+import { useQrLanding } from "@/features/catalog/lib/qrLanding";
 import {
 	CriticalStockAlertWidget,
 	InventoryKPICards,
@@ -33,41 +26,36 @@ import {
 	type TransactSubmitResult,
 	useTransactionSubmit,
 } from "@/features/transactions";
+import { cn } from "@/lib/utils";
 import type { Item } from "@/types/api";
 
-export function HomePage() {
-	const employee = useAuthStore(selectCurrentEmployee);
-	const {
-		isChecking,
-		isLoggingOut,
-		isSyncingBeforeLogout,
-		showWarningDialog,
-		myPendingCount,
-		otherPendingCount,
-		requestLogout,
-		cancelLogout,
-		confirmLogout,
-		syncBeforeLogout,
-	} = useLogout();
+type HomeTab = "catalog" | "summary";
 
-	// Hook sinkronisasi katalog untuk aksi refresh rekonsiliasi
+export function HomePage() {
+	const qr = useQrLanding();
+	const [activeTab, setActiveTab] = React.useState<HomeTab>("catalog");
+
+	// Pastikan pindai QR Lemari selalu membuka tab Katalog secara langsung
+	React.useEffect(() => {
+		if (qr.isQrLanding) {
+			setActiveTab("catalog");
+		}
+	}, [qr.isQrLanding]);
+
 	const { syncNow: syncCatalogManual, isSyncing: isCatalogSyncing } =
 		useCatalogSync({ autoSync: false });
 
-	// Hook metrik kesehatan stok inventaris lokal (Task P6.1)
 	const {
 		metrics,
 		urgentItems,
 		isLoading: isMetricsLoading,
 	} = useStockMetrics();
 
-	// Hook rekonsiliasi stok rendah lokal vs endpoint backend /reports/low-stock (Task P6.3)
 	const { reconciliation, isChecking: isReconciling } =
 		useLowStockReconciliation({
 			localUrgentItems: urgentItems,
 		});
 
-	// Hook ringkasan pinjaman & aktivitas terakhir (Task P6.2)
 	const { summary: loanSummary, isLoading: isLoansLoading } =
 		useAuditorLoansSummary();
 	const { activities: recentActivities, isLoading: isActivitiesLoading } =
@@ -105,126 +93,202 @@ export function HomePage() {
 		setFeedbackResult(result);
 		setFeedbackItem(item);
 		setShowFeedbackDialog(true);
+		return result;
 	};
 
-	// Interaksi filter cepat dari kartu KPI ke tampilan katalog
+	const openFilteredCatalog = (filter: CatalogStockFilter) => {
+		setCatalogStockFilter(filter);
+		setActiveTab("catalog");
+	};
+
 	const handleKPICardClick = (filterType: KPICardFilterType) => {
 		switch (filterType) {
 			case "all":
-				setCatalogStockFilter("all");
+				openFilteredCatalog("all");
 				break;
 			case "healthy":
-				setCatalogStockFilter("available");
+				openFilteredCatalog("available");
 				break;
 			case "low":
+				openFilteredCatalog("low");
+				break;
 			case "critical_or_empty":
-				setCatalogStockFilter("low_or_empty");
+				openFilteredCatalog("critical_or_empty");
 				break;
 		}
-
-		if (typeof document !== "undefined") {
-			const el = document.getElementById("catalog-section");
-			if (el && typeof el.scrollIntoView === "function") {
-				el.scrollIntoView({ behavior: "smooth" });
-			}
-		}
 	};
 
-	// Aksi filter cepat dari widget peringatan stok kritis
 	const handleViewAllUrgentStock = () => {
-		setCatalogStockFilter("low_or_empty");
-		if (typeof document !== "undefined") {
-			const el = document.getElementById("catalog-section");
-			if (el && typeof el.scrollIntoView === "function") {
-				el.scrollIntoView({ behavior: "smooth" });
-			}
-		}
+		openFilteredCatalog("low_or_empty");
 	};
+
+	const summaryAttentionCount =
+		metrics.attentionNeededCount + loanSummary.overdueCount;
+	const hasReconciliationAlert = reconciliation.status !== "reconciled";
 
 	return (
-		<div className="flex flex-col gap-4">
-			{employee && (
-				<Card className="border-slate-200/80 bg-white shadow-xs">
-					<CardContent className="flex items-center justify-between p-4">
-						<div className="flex items-center gap-3">
-							<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#004785]">
-								<User className="h-5 w-5" />
-							</div>
-							<div>
-								<h2 className="text-sm font-bold text-slate-900">
-									{employee.name}
-								</h2>
-								<p className="text-xs font-medium text-slate-500">
-									Namecode:{" "}
-									<span className="font-mono font-semibold text-[#004785]">
-										{employee.namecode}
-									</span>
-								</p>
-							</div>
-						</div>
-						<div className="flex items-center gap-1.5">
-							<Link
-								to="/change-pin"
-								aria-label="Ubah PIN"
-								className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 touch-target"
-								title="Ubah PIN Keamanan"
+		<div className="flex flex-col gap-3.5">
+			<div className="flex items-center justify-between gap-2">
+				<h1 className="text-lg font-bold tracking-tight text-slate-900">
+					{activeTab === "catalog"
+						? "Katalog Inventaris"
+						: "Ringkasan Inventaris"}
+				</h1>
+
+				<div
+					role="tablist"
+					aria-label="Mode tampilan beranda"
+					className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold shrink-0"
+				>
+					<button
+						type="button"
+						role="tab"
+						id="home-tab-catalog"
+						aria-selected={activeTab === "catalog"}
+						aria-controls="home-tabpanel-catalog"
+						data-testid="home-tab-catalog"
+						onClick={() => setActiveTab("catalog")}
+						className={cn(
+							"inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+							activeTab === "catalog"
+								? "bg-white text-primary font-bold shadow-2xs"
+								: "text-slate-600 hover:text-slate-900",
+						)}
+					>
+						<Package className="h-3.5 w-3.5" aria-hidden="true" />
+						<span>Katalog</span>
+					</button>
+
+					<button
+						type="button"
+						role="tab"
+						id="home-tab-summary"
+						aria-selected={activeTab === "summary"}
+						aria-controls="home-tabpanel-summary"
+						data-testid="home-tab-summary"
+						onClick={() => setActiveTab("summary")}
+						className={cn(
+							"inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+							activeTab === "summary"
+								? "bg-white text-primary font-bold shadow-2xs"
+								: "text-slate-600 hover:text-slate-900",
+						)}
+					>
+						<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+						<span>Ringkasan</span>
+						{summaryAttentionCount > 0 && (
+							<span
+								className={cn(
+									"inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[11px] font-bold",
+									activeTab === "summary"
+										? "bg-amber-700 text-white"
+										: "bg-amber-100 text-amber-900",
+								)}
 							>
-								<KeyRound className="h-4 w-4" />
-							</Link>
-							<button
-								type="button"
-								onClick={() => requestLogout()}
-								disabled={isChecking || isLoggingOut}
-								aria-label="Keluar"
-								className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 touch-target"
-								title="Keluar Akun"
-							>
-								<LogOut className="h-4 w-4" />
-							</button>
-						</div>
-					</CardContent>
-				</Card>
-			)}
-
-			{/* Indikator Status Rekonsiliasi vs Laporan Server /reports/low-stock (Task P6.3) */}
-			<ReconciliationBadge
-				reconciliation={reconciliation}
-				isChecking={isReconciling || isCatalogSyncing}
-				onRefreshCatalog={
-					reconciliation.canRefreshCatalog
-						? () => syncCatalogManual()
-						: undefined
-				}
-			/>
-
-			{/* Kartu Ringkasan KPI Inventaris (Task P6.1) */}
-			<InventoryKPICards
-				metrics={metrics}
-				isLoading={isMetricsLoading}
-				onCardClick={handleKPICardClick}
-			/>
-
-			{/* Widget Peringatan Stok Kritis & Menipis (Task P6.1) */}
-			<CriticalStockAlertWidget
-				urgentItems={urgentItems}
-				totalAttentionCount={metrics.attentionNeededCount}
-				isLoading={isMetricsLoading}
-				onItemClick={handleUrgentItemClick}
-				onViewAllClick={handleViewAllUrgentStock}
-			/>
-
-			{/* Widget Ringkasan Pinjaman & Aktivitas Terakhir (Task P6.2) */}
-			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<LoanSummaryWidget summary={loanSummary} isLoading={isLoansLoading} />
-				<RecentActivityFeed
-					activities={recentActivities}
-					isLoading={isActivitiesLoading}
-				/>
+								<span aria-hidden="true">
+									{summaryAttentionCount > 99 ? "99+" : summaryAttentionCount}
+								</span>
+								<span className="sr-only">
+									{summaryAttentionCount} hal perlu perhatian
+								</span>
+							</span>
+						)}
+					</button>
+				</div>
 			</div>
 
-			<section id="catalog-section" aria-label="Katalog Inventaris">
-				<CatalogView initialStockFilter={catalogStockFilter} />
-			</section>
+			{activeTab === "catalog" ? (
+				<div
+					id="home-tabpanel-catalog"
+					role="tabpanel"
+					aria-labelledby="home-tab-catalog"
+					className="flex flex-col gap-3"
+				>
+					{hasReconciliationAlert && (
+						<ReconciliationBadge
+							reconciliation={reconciliation}
+							isChecking={isReconciling || isCatalogSyncing}
+							onRefreshCatalog={
+								reconciliation.canRefreshCatalog
+									? () => syncCatalogManual()
+									: undefined
+							}
+						/>
+					)}
+
+					{!isMetricsLoading && metrics.attentionNeededCount > 0 && (
+						<button
+							type="button"
+							data-testid="home-attention-strip"
+							onClick={handleViewAllUrgentStock}
+							className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-left text-xs text-amber-900 transition-colors hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40"
+						>
+							<span className="flex items-center gap-2 min-w-0">
+								<AlertTriangle
+									className="h-4 w-4 shrink-0 text-amber-700"
+									aria-hidden="true"
+								/>
+								<span className="font-medium truncate">
+									<strong className="font-bold">
+										{metrics.attentionNeededCount} barang
+									</strong>{" "}
+									stok menipis atau habis
+								</span>
+							</span>
+							<span className="inline-flex items-center gap-0.5 font-bold text-amber-900 shrink-0">
+								<span>Filter</span>
+								<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+							</span>
+						</button>
+					)}
+
+					<section id="catalog-section" aria-label="Daftar Katalog Inventaris">
+						<CatalogView initialStockFilter={catalogStockFilter} />
+					</section>
+				</div>
+			) : (
+				<div
+					id="home-tabpanel-summary"
+					role="tabpanel"
+					aria-labelledby="home-tab-summary"
+					className="flex flex-col gap-4"
+				>
+					<ReconciliationBadge
+						reconciliation={reconciliation}
+						isChecking={isReconciling || isCatalogSyncing}
+						onRefreshCatalog={
+							reconciliation.canRefreshCatalog
+								? () => syncCatalogManual()
+								: undefined
+						}
+					/>
+
+					<InventoryKPICards
+						metrics={metrics}
+						isLoading={isMetricsLoading}
+						onCardClick={handleKPICardClick}
+					/>
+
+					<CriticalStockAlertWidget
+						urgentItems={urgentItems}
+						totalAttentionCount={metrics.attentionNeededCount}
+						isLoading={isMetricsLoading}
+						onItemClick={handleUrgentItemClick}
+						onViewAllClick={handleViewAllUrgentStock}
+					/>
+
+					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+						<LoanSummaryWidget
+							summary={loanSummary}
+							isLoading={isLoansLoading}
+						/>
+						<RecentActivityFeed
+							activities={recentActivities}
+							isLoading={isActivitiesLoading}
+						/>
+					</div>
+				</div>
+			)}
 
 			<ItemDetailSheet
 				item={selectedUrgentItem}
@@ -242,18 +306,6 @@ export function HomePage() {
 				item={feedbackItem}
 				open={showFeedbackDialog}
 				onOpenChange={setShowFeedbackDialog}
-			/>
-
-			<LogoutConfirmDialog
-				open={showWarningDialog}
-				onOpenChange={cancelLogout}
-				employee={employee}
-				myPendingCount={myPendingCount}
-				otherPendingCount={otherPendingCount}
-				onConfirm={confirmLogout}
-				onSyncBeforeLogout={syncBeforeLogout}
-				isPending={isLoggingOut}
-				isSyncing={isSyncingBeforeLogout}
 			/>
 		</div>
 	);

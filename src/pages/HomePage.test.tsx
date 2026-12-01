@@ -101,7 +101,7 @@ describe("HomePage with Monitoring Dashboard (Task P6.1)", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("merender profil pegawai, KPI inventaris, dan widget peringatan stok kritis", async () => {
+	it("merender tab Katalog secara default dengan strip perhatian stok, serta tab Ringkasan lengkap", async () => {
 		const queryClient = createTestQueryClient();
 		render(
 			<QueryClientProvider client={queryClient}>
@@ -111,36 +111,38 @@ describe("HomePage with Monitoring Dashboard (Task P6.1)", () => {
 			</QueryClientProvider>,
 		);
 
-		// Profil Pegawai
-		expect(screen.getByText("Muhammad Raihan Auditor")).toBeDefined();
-		expect(screen.getByText("MRA")).toBeDefined();
+		// Default berada di tab Katalog agar pencarian & barang langsung tampil above-the-fold
+		expect(
+			screen.getByTestId("home-tab-catalog").getAttribute("aria-selected"),
+		).toBe("true");
+		await waitFor(() => {
+			expect(screen.getByTestId("home-attention-strip")).toBeDefined();
+			expect(
+				screen.getAllByText("Kertas A4 70gsm").length,
+			).toBeGreaterThanOrEqual(1);
+		});
 
-		// Tunggu metrik selesai dihitung dari IndexedDB
+		// Beralih ke tab Ringkasan (Monitoring Dashboard)
+		fireEvent.click(screen.getByTestId("home-tab-summary"));
+
 		await waitFor(() => {
 			expect(screen.getByText("Total Barang")).toBeDefined();
 		});
 
-		expect(screen.getByText("Total Barang")).toBeDefined();
 		expect(screen.getByText("Stok Aman")).toBeDefined();
 		expect(screen.getByText("Kritis & Habis")).toBeDefined();
-
-		// Widget Peringatan & Katalog
 		expect(screen.getByText("Peringatan Stok Kritis")).toBeDefined();
-		expect(
-			screen.getAllByText("Kertas A4 70gsm").length,
-		).toBeGreaterThanOrEqual(1);
 		expect(
 			screen.getAllByText("Sarung Tangan Las").length,
 		).toBeGreaterThanOrEqual(1);
 
-		// Widget Pinjaman & Aktivitas (Task P6.2)
 		await waitFor(() => {
 			expect(screen.getByText("Pinjaman Aset Saya")).toBeDefined();
 			expect(screen.getByText("Aktivitas Terakhir")).toBeDefined();
 		});
 	});
 
-	it("mengubah filter stok katalog saat tombol lihat semua di widget diklik", async () => {
+	it("mengubah filter stok katalog dan berpindah ke tab Katalog saat tombol lihat semua diklik", async () => {
 		const queryClient = createTestQueryClient();
 		render(
 			<QueryClientProvider client={queryClient}>
@@ -149,6 +151,8 @@ describe("HomePage with Monitoring Dashboard (Task P6.1)", () => {
 				</MemoryRouter>
 			</QueryClientProvider>,
 		);
+
+		fireEvent.click(screen.getByTestId("home-tab-summary"));
 
 		await waitFor(() => {
 			expect(
@@ -161,8 +165,14 @@ describe("HomePage with Monitoring Dashboard (Task P6.1)", () => {
 		);
 		fireEvent.click(viewAllBtn);
 
-		// Verifikasi bahwa klik tidak melempar error dan interaksi berjalan mulus
-		expect(viewAllBtn).toBeDefined();
+		await waitFor(() => {
+			expect(
+				screen.getByTestId("home-tab-catalog").getAttribute("aria-selected"),
+			).toBe("true");
+			expect(
+				(screen.getByTestId("stock-filter-select") as HTMLSelectElement).value,
+			).toBe("low_or_empty");
+		});
 	});
 
 	it("membuka ItemDetailSheet langsung ketika item di widget peringatan stok kritis diklik", async () => {
@@ -174,6 +184,8 @@ describe("HomePage with Monitoring Dashboard (Task P6.1)", () => {
 				</MemoryRouter>
 			</QueryClientProvider>,
 		);
+
+		fireEvent.click(screen.getByTestId("home-tab-summary"));
 
 		await waitFor(() => {
 			expect(screen.getByText("Peringatan Stok Kritis")).toBeDefined();

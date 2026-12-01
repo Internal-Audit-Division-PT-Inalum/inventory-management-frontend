@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import { AppProviders } from "@/app/AppProviders";
@@ -34,7 +34,7 @@ describe("App Root Component Smoke Test", () => {
 		expect(screen.getByText("Internal Audit PT INALUM")).toBeDefined();
 		expect(screen.getAllByText("Online").length).toBeGreaterThanOrEqual(1);
 		expect(
-			await screen.findByText("Total Barang", {}, { timeout: 5000 }),
+			await screen.findByTestId("home-tab-catalog", {}, { timeout: 5000 }),
 		).toBeDefined();
 	});
 
@@ -44,6 +44,12 @@ describe("App Root Component Smoke Test", () => {
 				<App />
 			</AppProviders>,
 		);
+		const summaryTab = await screen.findByTestId(
+			"home-tab-summary",
+			{},
+			{ timeout: 5000 },
+		);
+		fireEvent.click(summaryTab);
 		await waitFor(
 			() => {
 				expect(screen.getByText("Total Barang")).toBeDefined();
